@@ -1,0 +1,150 @@
+{
+  "id": "battle_03",
+  "name": "Estrada dos Bandidos",
+  "intro": "Bandidos bloqueiam a estrada para Varen. Abram caminho!",
+  "map": "maps/c1_estrada_bandidos.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      2,
+      6
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      1,
+      7
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 2,
+      "weapon": "short_sword",
+      "pos": [
+        12,
+        6
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 2,
+      "weapon": "short_sword",
+      "pos": [
+        13,
+        5
+      ],
+      "gold": 30
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 2,
+      "weapon": "long_sword",
+      "pos": [
+        16,
+        6
+      ],
+      "gold": 40,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 2,
+      "weapon": "fangs",
+      "pos": [
+        10,
+        3
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 2,
+      "weapon": "fangs",
+      "pos": [
+        11,
+        9
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 2,
+      "weapon": "short_bow",
+      "pos": [
+        15,
+        3
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Chefe Bandido",
+      "class": "bandit",
+      "level": 4,
+      "weapon": "long_sword",
+      "pos": [
+        18,
+        6
+      ],
+      "gold": 120,
+      "ai": "hold",
+      "drops": [
+        {
+          "item": {
+            "kind": "accessory",
+            "id": "speed_ring"
+          },
+          "chance": 100
+        }
+      ]
+    }
+  ],
+  "next": "battle_04",
+  "reward_gold": 400
+}

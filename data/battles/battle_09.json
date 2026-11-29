@@ -1,0 +1,275 @@
+{
+  "id": "battle_09",
+  "name": "Campos de Trigo",
+  "intro": "A horda orc marcha pelos campos vinda do norte. Use o trigo para se proteger e avance em bloco.",
+  "map": "maps/c1_campos_trigo.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      14,
+      16
+    ],
+    [
+      13,
+      16
+    ],
+    [
+      14,
+      15
+    ],
+    [
+      15,
+      16
+    ],
+    [
+      12,
+      16
+    ],
+    [
+      13,
+      15
+    ],
+    [
+      15,
+      15
+    ],
+    [
+      16,
+      16
+    ],
+    [
+      11,
+      16
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 8,
+      "weapon": "battle_axe",
+      "pos": [
+        6,
+        5
+      ],
+      "gold": 60,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 8,
+      "weapon": "battle_axe",
+      "pos": [
+        23,
+        5
+      ],
+      "gold": 60,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 8,
+      "weapon": "great_axe",
+      "pos": [
+        14,
+        4
+      ],
+      "gold": 60,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 8,
+      "weapon": "long_sword",
+      "pos": [
+        9,
+        8
+      ],
+      "gold": 45
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 8,
+      "weapon": "long_sword",
+      "pos": [
+        19,
+        8
+      ],
+      "gold": 45
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 8,
+      "weapon": "long_bow",
+      "pos": [
+        14,
+        1
+      ],
+      "gold": 40,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 8,
+      "weapon": "oak_staff",
+      "pos": [
+        10,
+        3
+      ],
+      "gold": 60,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 8,
+      "weapon": "oak_staff",
+      "pos": [
+        18,
+        3
+      ],
+      "gold": 60,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    }
+  ],
+  "next": "battle_10",
+  "reward_gold": 1100,
+  "town": {
+    "name": "Forte Alvorada",
+    "greeting": "O forte dos homens livres. Daqui se ve a fumaca do acampamento orc.",
+    "weapons": [
+      "steel_sword",
+      "steel_axe",
+      "steel_lance",
+      "trident",
+      "steel_bow",
+      "heavy_crossbow",
+      "steel_dagger",
+      "rune_staff",
+      "holy_mace",
+      "battle_axe",
+      "long_bow",
+      "steel_gauntlets",
+      "steel_saber",
+      "ash_wand",
+      "rune_wand",
+      "bronze_greatsword",
+      "sledgehammer",
+      "greatsword",
+      "war_maul",
+      "short_sword",
+      "long_sword",
+      "hand_axe",
+      "bronze_lance",
+      "iron_lance",
+      "javelin",
+      "iron_javelin",
+      "short_bow",
+      "light_crossbow",
+      "knife",
+      "dagger",
+      "wooden_staff",
+      "oak_staff",
+      "rod",
+      "iron_mace",
+      "leather_wraps",
+      "iron_knuckles",
+      "saber",
+      "recurve_bow",
+      "bronze_sword",
+      "hatchet",
+      "pike",
+      "short_spear",
+      "hunting_bow",
+      "hand_crossbow",
+      "bronze_dagger",
+      "bronze_mace",
+      "iron_claymore",
+      "spiked_cudgel",
+      "cestus"
+    ],
+    "items": [
+      "herb",
+      "mana_water",
+      "buckler",
+      "iron_shield",
+      "linen_shirt",
+      "topaz_earring",
+      "bandana",
+      "leather_jerkin",
+      "scale_mail",
+      "apprentice_robe",
+      "padded_vest",
+      "hide_armor",
+      "ring_mail",
+      "chain_mail",
+      "cotton_robe",
+      "acolyte_robe",
+      "cloth_tunic",
+      "wool_shirt",
+      "copper_ring",
+      "iron_ring",
+      "silver_ring",
+      "bronze_earring",
+      "pearl_earring",
+      "wooden_charm",
+      "tooth_necklace",
+      "headband",
+      "leather_cap",
+      "mint_leaf",
+      "bitter_root",
+      "blue_leaf",
+      "moon_herb",
+      "minor_potion",
+      "antidote"
+    ],
+    "materials": [
+      "iron_ore",
+      "steel_bar",
+      "mana_crystal"
+    ]
+  }
+}

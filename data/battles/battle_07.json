@@ -1,0 +1,269 @@
+{
+  "id": "battle_07",
+  "name": "Acampamento Orc",
+  "intro": "O acampamento orc fica no fundo do vale. Derrote o tenente e dispersem a horda.",
+  "map": "maps/c1_acampamento_orc.tmx",
+  "objective": {
+    "type": "defeat_boss",
+    "boss": "Tenente Orc",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      11,
+      15
+    ],
+    [
+      10,
+      14
+    ],
+    [
+      9,
+      15
+    ],
+    [
+      10,
+      16
+    ],
+    [
+      11,
+      13
+    ],
+    [
+      12,
+      14
+    ],
+    [
+      12,
+      16
+    ],
+    [
+      13,
+      15
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Tenente Orc",
+      "class": "orc",
+      "level": 8,
+      "weapon": "great_axe",
+      "pos": [
+        11,
+        3
+      ],
+      "gold": 200,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 100
+        },
+        {
+          "item": {
+            "kind": "weapon",
+            "id": "battle_axe"
+          },
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "battle_axe",
+      "pos": [
+        7,
+        4
+      ],
+      "gold": 55,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 6,
+      "weapon": "battle_axe",
+      "pos": [
+        16,
+        4
+      ],
+      "gold": 55,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "hand_axe",
+      "pos": [
+        9,
+        8
+      ],
+      "gold": 50,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 6,
+      "weapon": "hand_axe",
+      "pos": [
+        14,
+        8
+      ],
+      "gold": 50,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 5,
+      "weapon": "long_sword",
+      "pos": [
+        5,
+        7
+      ],
+      "gold": 40
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 6,
+      "weapon": "long_bow",
+      "pos": [
+        12,
+        5
+      ],
+      "gold": 35,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 5,
+      "weapon": "fangs",
+      "pos": [
+        4,
+        10
+      ],
+      "gold": 20
+    }
+  ],
+  "next": "battle_08",
+  "reward_gold": 800,
+  "town": {
+    "name": "Cidade de Varen",
+    "greeting": "Varen e a ultima cidade antes das colinas. Equipem-se bem.",
+    "weapons": [
+      "long_sword",
+      "battle_axe",
+      "iron_lance",
+      "iron_javelin",
+      "long_bow",
+      "light_crossbow",
+      "dagger",
+      "oak_staff",
+      "iron_mace",
+      "iron_knuckles",
+      "saber",
+      "recurve_bow",
+      "ash_wand",
+      "rune_wand",
+      "bronze_greatsword",
+      "sledgehammer",
+      "greatsword",
+      "war_maul",
+      "short_sword",
+      "hand_axe",
+      "bronze_lance",
+      "javelin",
+      "short_bow",
+      "knife",
+      "wooden_staff",
+      "rod",
+      "leather_wraps",
+      "bronze_sword",
+      "hatchet",
+      "pike",
+      "short_spear",
+      "hunting_bow",
+      "hand_crossbow",
+      "bronze_dagger",
+      "bronze_mace",
+      "iron_claymore",
+      "spiked_cudgel",
+      "cestus"
+    ],
+    "items": [
+      "herb",
+      "mana_water",
+      "linen_shirt",
+      "topaz_earring",
+      "bandana",
+      "leather_jerkin",
+      "scale_mail",
+      "apprentice_robe",
+      "buckler",
+      "iron_shield",
+      "padded_vest",
+      "hide_armor",
+      "ring_mail",
+      "chain_mail",
+      "cotton_robe",
+      "acolyte_robe",
+      "cloth_tunic",
+      "wool_shirt",
+      "copper_ring",
+      "iron_ring",
+      "silver_ring",
+      "bronze_earring",
+      "pearl_earring",
+      "wooden_charm",
+      "tooth_necklace",
+      "headband",
+      "leather_cap",
+      "mint_leaf",
+      "bitter_root",
+      "blue_leaf",
+      "moon_herb",
+      "minor_potion",
+      "antidote"
+    ],
+    "materials": [
+      "iron_ore",
+      "steel_bar",
+      "mana_crystal"
+    ]
+  }
+}

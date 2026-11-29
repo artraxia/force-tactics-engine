@@ -1,0 +1,227 @@
+{
+  "name": "Capitulo 1 - O Vale de Varen",
+  "map": "maps/world_c1.tmx",
+  "places": {
+    "battle_01": {
+      "pos": [
+        4,
+        12
+      ]
+    },
+    "battle_03": {
+      "pos": [
+        8,
+        12
+      ]
+    },
+    "vila_da_ponte": {
+      "pos": [
+        8,
+        9
+      ],
+      "town": "Vila da Ponte"
+    },
+    "battle_04": {
+      "pos": [
+        11,
+        11
+      ]
+    },
+    "battle_05": {
+      "pos": [
+        15,
+        12
+      ]
+    },
+    "varen": {
+      "pos": [
+        16,
+        8
+      ],
+      "town": "Cidade de Varen"
+    },
+    "battle_02": {
+      "pos": [
+        17,
+        3
+      ]
+    },
+    "battle_06": {
+      "pos": [
+        12,
+        6
+      ]
+    },
+    "battle_07": {
+      "pos": [
+        9,
+        6
+      ]
+    },
+    "battle_08": {
+      "pos": [
+        5,
+        6
+      ]
+    },
+    "forte_alvorada": {
+      "pos": [
+        2,
+        8
+      ],
+      "town": "Forte Alvorada"
+    },
+    "battle_09": {
+      "pos": [
+        2,
+        4
+      ]
+    },
+    "battle_10": {
+      "pos": [
+        2,
+        2
+      ]
+    }
+  },
+  "route": [
+    {
+      "to": "battle_01"
+    },
+    {
+      "to": "battle_03"
+    },
+    {
+      "to": "vila_da_ponte"
+    },
+    {
+      "to": "battle_04",
+      "via": [
+        [
+          8,
+          11
+        ]
+      ]
+    },
+    {
+      "to": "battle_05",
+      "via": [
+        [
+          15,
+          11
+        ]
+      ]
+    },
+    {
+      "to": "varen",
+      "via": [
+        [
+          15,
+          8
+        ]
+      ]
+    },
+    {
+      "to": "battle_02",
+      "via": [
+        [
+          17,
+          8
+        ]
+      ]
+    },
+    {
+      "to": "battle_06",
+      "via": [
+        [
+          17,
+          6
+        ]
+      ]
+    },
+    {
+      "to": "varen",
+      "via": [
+        [
+          17,
+          6
+        ],
+        [
+          17,
+          8
+        ]
+      ]
+    },
+    {
+      "to": "battle_07",
+      "via": [
+        [
+          17,
+          8
+        ],
+        [
+          17,
+          6
+        ]
+      ]
+    },
+    {
+      "to": "battle_08"
+    },
+    {
+      "to": "forte_alvorada",
+      "via": [
+        [
+          2,
+          6
+        ]
+      ]
+    },
+    {
+      "to": "battle_09"
+    },
+    {
+      "to": "forte_alvorada"
+    },
+    {
+      "to": "battle_10"
+    }
+  ],
+  "chests": [
+    {
+      "id": "c1_bau1",
+      "pos": [
+        16,
+        1
+      ]
+    },
+    {
+      "id": "c1_bau2",
+      "pos": [
+        0,
+        5
+      ]
+    },
+    {
+      "id": "c1_bau3",
+      "pos": [
+        10,
+        9
+      ]
+    },
+    {
+      "id": "c1_bau4",
+      "pos": [
+        3,
+        14
+      ]
+    },
+    {
+      "id": "c1_bau5",
+      "pos": [
+        19,
+        14
+      ]
+    }
+  ]
+}

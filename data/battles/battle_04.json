@@ -1,0 +1,242 @@
+{
+  "id": "battle_04",
+  "name": "Vila Saqueada",
+  "intro": "Goblins e bandidos saqueiam a vila. Expulse-os antes que incendeiem tudo!",
+  "map": "maps/c1_vila_saqueada.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      1,
+      7
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      0,
+      8
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 2,
+      "weapon": "hand_axe",
+      "pos": [
+        6,
+        5
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 3,
+      "weapon": "hand_axe",
+      "pos": [
+        9,
+        8
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 2,
+      "weapon": "short_sword",
+      "pos": [
+        7,
+        9
+      ],
+      "gold": 35
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 3,
+      "weapon": "dagger",
+      "pos": [
+        13,
+        4
+      ],
+      "gold": 35,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 2,
+      "weapon": "wooden_staff",
+      "pos": [
+        8,
+        5
+      ],
+      "gold": 45,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 3,
+      "weapon": "fangs",
+      "pos": [
+        14,
+        9
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 2,
+      "weapon": "claws",
+      "pos": [
+        16,
+        2
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 3,
+      "weapon": "short_bow",
+      "pos": [
+        16,
+        8
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    }
+  ],
+  "next": "battle_05",
+  "reward_gold": 450,
+  "town": {
+    "name": "Vila da Ponte",
+    "greeting": "Bem-vindos a Vila da Ponte! Descansem antes de seguir.",
+    "weapons": [
+      "short_sword",
+      "long_sword",
+      "hand_axe",
+      "bronze_lance",
+      "javelin",
+      "short_bow",
+      "knife",
+      "dagger",
+      "wooden_staff",
+      "rod",
+      "leather_wraps",
+      "ash_wand",
+      "bronze_greatsword",
+      "sledgehammer",
+      "battle_axe",
+      "iron_lance",
+      "iron_javelin",
+      "long_bow",
+      "light_crossbow",
+      "oak_staff",
+      "iron_mace",
+      "iron_knuckles",
+      "saber",
+      "recurve_bow",
+      "bronze_sword",
+      "hatchet",
+      "pike",
+      "short_spear",
+      "hunting_bow",
+      "hand_crossbow",
+      "bronze_dagger",
+      "bronze_mace",
+      "iron_claymore",
+      "spiked_cudgel",
+      "cestus"
+    ],
+    "items": [
+      "herb",
+      "mana_water",
+      "linen_shirt",
+      "bandana",
+      "leather_jerkin",
+      "scale_mail",
+      "apprentice_robe",
+      "buckler",
+      "topaz_earring",
+      "padded_vest",
+      "hide_armor",
+      "ring_mail",
+      "chain_mail",
+      "cotton_robe",
+      "acolyte_robe",
+      "cloth_tunic",
+      "wool_shirt",
+      "copper_ring",
+      "iron_ring",
+      "silver_ring",
+      "bronze_earring",
+      "pearl_earring",
+      "wooden_charm",
+      "tooth_necklace",
+      "headband",
+      "leather_cap",
+      "mint_leaf",
+      "bitter_root",
+      "blue_leaf",
+      "moon_herb",
+      "minor_potion",
+      "antidote"
+    ],
+    "materials": [
+      "iron_ore"
+    ]
+  }
+}

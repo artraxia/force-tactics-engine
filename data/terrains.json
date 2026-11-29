@@ -1,0 +1,247 @@
+{
+  "_doc": "Custo de movimento por tipo de movimento. null = intransitavel. land_effect = % de reducao de dano recebido (estilo SF2). hp_regen_pct = % de HP recuperado no inicio do turno. damage_pct = % do HP maximo perdido no inicio do turno (nunca abaixo de 1 HP); damage_immune = tipos de movimento imunes (classes com afinidade pelo terreno tambem).",
+  "movement_types": [
+    "infantry",
+    "cavalry",
+    "flying",
+    "aquatic"
+  ],
+  "terrains": {
+    "plain": {
+      "name": "Planicie",
+      "land_effect": 15,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 1,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "forest": {
+      "name": "Floresta",
+      "land_effect": 30,
+      "cost": {
+        "infantry": 2,
+        "cavalry": 3,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "mountain": {
+      "name": "Montanha",
+      "land_effect": 30,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 4
+      }
+    },
+    "shallow_water": {
+      "name": "Agua rasa",
+      "land_effect": 0,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 1
+      }
+    },
+    "deep_water": {
+      "name": "Agua funda",
+      "land_effect": 0,
+      "cost": {
+        "infantry": null,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 1
+      }
+    },
+    "road": {
+      "name": "Estrada",
+      "land_effect": 0,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 1,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "village": {
+      "name": "Vila",
+      "land_effect": 15,
+      "hp_regen_pct": 10,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 1,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "forest_floor": {
+      "name": "Chao da floresta",
+      "land_effect": 20,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 2,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "dense_forest": {
+      "name": "Floresta densa",
+      "land_effect": 40,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 4
+      }
+    },
+    "sand": {
+      "name": "Areia",
+      "land_effect": 5,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 2,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "dune": {
+      "name": "Duna",
+      "land_effect": 20,
+      "cost": {
+        "infantry": 2,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 4
+      }
+    },
+    "ruins": {
+      "name": "Ruinas",
+      "land_effect": 30,
+      "cost": {
+        "infantry": 2,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "quicksand": {
+      "name": "Areia movedica",
+      "land_effect": 0,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 4
+      }
+    },
+    "palm_grove": {
+      "name": "Palmeiras",
+      "land_effect": 25,
+      "cost": {
+        "infantry": 2,
+        "cavalry": 3,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "mud": {
+      "name": "Lama",
+      "land_effect": 0,
+      "cost": {
+        "infantry": 2,
+        "cavalry": 3,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "swamp_water": {
+      "name": "Agua do pantano",
+      "land_effect": 0,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 1
+      }
+    },
+    "dead_forest": {
+      "name": "Arvores mortas",
+      "land_effect": 20,
+      "cost": {
+        "infantry": 2,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "mound": {
+      "name": "Monte de terra",
+      "land_effect": 25,
+      "cost": {
+        "infantry": 2,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "bog": {
+      "name": "Brejo",
+      "land_effect": 0,
+      "cost": {
+        "infantry": null,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 2
+      },
+      "damage_pct": 8,
+      "damage_immune": [
+        "aquatic"
+      ]
+    },
+    "ash": {
+      "name": "Cinzas",
+      "land_effect": 10,
+      "cost": {
+        "infantry": 1,
+        "cavalry": 1,
+        "flying": 1,
+        "aquatic": 2
+      }
+    },
+    "scorched_forest": {
+      "name": "Troncos queimados",
+      "land_effect": 20,
+      "cost": {
+        "infantry": 2,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 3
+      }
+    },
+    "volcanic_rock": {
+      "name": "Rocha vulcanica",
+      "land_effect": 30,
+      "cost": {
+        "infantry": 3,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": 4
+      }
+    },
+    "lava": {
+      "name": "Lava",
+      "land_effect": 0,
+      "cost": {
+        "infantry": null,
+        "cavalry": null,
+        "flying": 1,
+        "aquatic": null
+      },
+      "damage_pct": 15
+    }
+  }
+}

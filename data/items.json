@@ -1,0 +1,5214 @@
+{
+  "_doc": "Itens. weapons: type/attack/magic/hit/crit/range/price/tier(1 bronze,2 ferro,3 aco,4 lendaria)/bonus/reforge_to. accessories: kind = ring|necklace|shirt|earring|head (define em que parte do corpo encaixa). consumables: kind heal_hp|heal_mp|boost. materials: usados pelo ferreiro (preco 0 = so por drop/bau). Acessorio pode ter \"classes\": [ids] para restringir quem usa (a promocao herda). Lancas: alcance 1-2; colado = Impacto (+15% de dano), a 2 casas = Perfuracao (ignora metade da defesa). Armaduras tem \"look\" (light/heavy/robe): escolhe a variante de sprite do heroi. Armas com \"hands\": 2 usam as duas maos (sem mao secundaria). Escudos: acessorio kind \"shield\" (slot Mao secundaria). tier 5 = epica (forja so ate +3; a loja paga 10% na venda). effects: efeitos especiais (core/combat/weapon_fx.py). shop: [cap_ini, cap_fim] = capitulos cujas cidades vendem a arma (tools/stock_shops.py); shop_battle: so a cidade dessa fase vende.",
+  "weapons": {
+    "short_sword": {
+      "name": "Espada Curta",
+      "type": "sword",
+      "attack": 5,
+      "hit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 80,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "long_sword": {
+      "name": "Espada Longa",
+      "type": "sword",
+      "attack": 9,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_sword": {
+      "name": "Espada de Aco",
+      "type": "sword",
+      "attack": 14,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 900,
+      "tier": 3,
+      "reforge_to": "solar_blade",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "solar_blade": {
+      "name": "Lamina Solar",
+      "type": "sword",
+      "attack": 20,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 3
+      }
+    },
+    "hand_axe": {
+      "name": "Machado de Mao",
+      "type": "axe",
+      "attack": 8,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "battle_axe": {
+      "name": "Machado de Batalha",
+      "type": "axe",
+      "attack": 12,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 450,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_axe": {
+      "name": "Machado de Aco",
+      "type": "axe",
+      "attack": 17,
+      "hit": -5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1000,
+      "tier": 3,
+      "reforge_to": "thunder_axe",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "thunder_axe": {
+      "name": "Machado do Trovao",
+      "type": "axe",
+      "attack": 24,
+      "hit": -5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 2,
+        "CON": 2
+      }
+    },
+    "bronze_lance": {
+      "name": "Lanca de Bronze",
+      "type": "lance",
+      "attack": 7,
+      "range": [
+        1,
+        2
+      ],
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "iron_lance": {
+      "name": "Lanca de Ferro",
+      "type": "lance",
+      "attack": 11,
+      "range": [
+        1,
+        2
+      ],
+      "price": 450,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_lance": {
+      "name": "Lanca de Aco",
+      "type": "lance",
+      "attack": 16,
+      "range": [
+        1,
+        2
+      ],
+      "price": 1000,
+      "tier": 3,
+      "reforge_to": "dragon_lance",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "dragon_lance": {
+      "name": "Lanca do Dragao",
+      "type": "lance",
+      "attack": 22,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DEF": 3
+      }
+    },
+    "javelin": {
+      "name": "Dardo",
+      "type": "spear",
+      "attack": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 120,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "iron_javelin": {
+      "name": "Azagaia de Ferro",
+      "type": "spear",
+      "attack": 8,
+      "range": [
+        1,
+        2
+      ],
+      "price": 400,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "trident": {
+      "name": "Tridente",
+      "type": "spear",
+      "attack": 12,
+      "range": [
+        1,
+        2
+      ],
+      "price": 900,
+      "tier": 3,
+      "reforge_to": "tide_trident",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "tide_trident": {
+      "name": "Tridente das Mares",
+      "type": "spear",
+      "attack": 17,
+      "hit": 10,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 2
+      }
+    },
+    "short_bow": {
+      "name": "Arco Curto",
+      "type": "bow",
+      "attack": 6,
+      "hit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 120,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "long_bow": {
+      "name": "Arco Longo",
+      "type": "bow",
+      "attack": 10,
+      "hit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 400,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_bow": {
+      "name": "Arco de Aco",
+      "type": "bow",
+      "attack": 14,
+      "hit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 900,
+      "tier": 3,
+      "reforge_to": "elven_bow",
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "elven_bow": {
+      "name": "Arco Elfico",
+      "type": "bow",
+      "attack": 18,
+      "hit": 10,
+      "crit": 5,
+      "range": [
+        2,
+        4
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 3
+      },
+      "hands": 2
+    },
+    "light_crossbow": {
+      "name": "Besta Leve",
+      "type": "crossbow",
+      "attack": 9,
+      "hit": -5,
+      "range": [
+        2,
+        2
+      ],
+      "price": 350,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "heavy_crossbow": {
+      "name": "Besta Pesada",
+      "type": "crossbow",
+      "attack": 15,
+      "hit": -5,
+      "range": [
+        2,
+        2
+      ],
+      "price": 850,
+      "tier": 3,
+      "reforge_to": "shadow_crossbow",
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "shadow_crossbow": {
+      "name": "Besta Sombria",
+      "type": "crossbow",
+      "attack": 20,
+      "crit": 20,
+      "range": [
+        2,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "SOR": 3
+      },
+      "hands": 2
+    },
+    "knife": {
+      "name": "Punhal",
+      "type": "dagger",
+      "attack": 3,
+      "hit": 10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 60,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "dagger": {
+      "name": "Adaga",
+      "type": "dagger",
+      "attack": 6,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 220,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_dagger": {
+      "name": "Adaga de Aco",
+      "type": "dagger",
+      "attack": 10,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 650,
+      "tier": 3,
+      "reforge_to": "viper_dagger",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "viper_dagger": {
+      "name": "Adaga da Vibora",
+      "type": "dagger",
+      "attack": 14,
+      "hit": 15,
+      "crit": 25,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 4
+      }
+    },
+    "wooden_staff": {
+      "name": "Cajado de Madeira",
+      "type": "staff",
+      "attack": 2,
+      "magic": 2,
+      "range": [
+        1,
+        1
+      ],
+      "price": 60,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "oak_staff": {
+      "name": "Cajado de Carvalho",
+      "type": "staff",
+      "attack": 3,
+      "magic": 4,
+      "range": [
+        1,
+        1
+      ],
+      "price": 280,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "rune_staff": {
+      "name": "Cajado Runico",
+      "type": "staff",
+      "attack": 4,
+      "magic": 6,
+      "range": [
+        1,
+        1
+      ],
+      "price": 800,
+      "tier": 3,
+      "bonus": {
+        "INT": 2
+      },
+      "reforge_to": "arcane_staff",
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "arcane_staff": {
+      "name": "Cajado do Arcano",
+      "type": "staff",
+      "attack": 5,
+      "magic": 9,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 5
+      },
+      "hands": 2
+    },
+    "rod": {
+      "name": "Bastao",
+      "type": "rod",
+      "attack": 4,
+      "range": [
+        1,
+        1
+      ],
+      "price": 90,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "iron_mace": {
+      "name": "Maca de Ferro",
+      "type": "rod",
+      "attack": 8,
+      "hit": -5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 320,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "holy_mace": {
+      "name": "Maca Sagrada",
+      "type": "rod",
+      "attack": 12,
+      "range": [
+        1,
+        1
+      ],
+      "price": 800,
+      "tier": 3,
+      "bonus": {
+        "DEF": 2
+      },
+      "reforge_to": "faith_hammer",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "faith_hammer": {
+      "name": "Martelo da Fe",
+      "type": "rod",
+      "attack": 17,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CON": 4,
+        "DEF": 2
+      }
+    },
+    "fangs": {
+      "name": "Presas",
+      "type": "natural",
+      "attack": 4,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 1
+    },
+    "claws": {
+      "name": "Garras",
+      "type": "natural",
+      "attack": 3,
+      "hit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 1
+    },
+    "great_axe": {
+      "name": "Machado Grande",
+      "type": "axe",
+      "attack": 14,
+      "hit": -15,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 700,
+      "tier": 3,
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "warlord_cleaver": {
+      "name": "Cutelo do Senhor da Guerra",
+      "type": "axe",
+      "attack": 20,
+      "hit": -10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 2,
+        "CON": 2
+      },
+      "hands": 2
+    },
+    "bronze_greatsword": {
+      "name": "Montante de Bronze",
+      "type": "greatsword",
+      "attack": 9,
+      "hit": -5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 260,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "greatsword": {
+      "name": "Espada Grande",
+      "type": "greatsword",
+      "attack": 14,
+      "hit": -5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 680,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "steel_greatsword": {
+      "name": "Montante de Aco",
+      "type": "greatsword",
+      "attack": 20,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1450,
+      "tier": 3,
+      "hands": 2,
+      "reforge_to": "colossus_blade",
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "colossus_blade": {
+      "name": "Lamina do Colosso",
+      "type": "greatsword",
+      "attack": 27,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "hands": 2,
+      "bonus": {
+        "FOR": 3,
+        "CON": 2
+      }
+    },
+    "sledgehammer": {
+      "name": "Marreta",
+      "type": "maul",
+      "attack": 10,
+      "hit": -15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 280,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "war_maul": {
+      "name": "Maca de Guerra",
+      "type": "maul",
+      "attack": 15,
+      "hit": -15,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 720,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "steel_maul": {
+      "name": "Malho de Aco",
+      "type": "maul",
+      "attack": 22,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1550,
+      "tier": 3,
+      "hands": 2,
+      "reforge_to": "quake_hammer",
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "quake_hammer": {
+      "name": "Martelo Sismico",
+      "type": "maul",
+      "attack": 29,
+      "hit": -10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "hands": 2,
+      "bonus": {
+        "FOR": 2,
+        "CON": 3
+      }
+    },
+    "leather_wraps": {
+      "name": "Faixas de Couro",
+      "type": "fist",
+      "attack": 4,
+      "hit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 70,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "iron_knuckles": {
+      "name": "Soqueira de Ferro",
+      "type": "fist",
+      "attack": 8,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 260,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_gauntlets": {
+      "name": "Manoplas de Aco",
+      "type": "fist",
+      "attack": 12,
+      "hit": 5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 680,
+      "tier": 3,
+      "reforge_to": "dragon_claws",
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "dragon_claws": {
+      "name": "Garras do Dragao",
+      "type": "fist",
+      "attack": 16,
+      "hit": 10,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 2,
+        "DES": 2
+      },
+      "hands": 2
+    },
+    "venom_fangs": {
+      "name": "Presas Venenosas",
+      "type": "natural",
+      "attack": 5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 2
+    },
+    "great_branches": {
+      "name": "Galhos Pesados",
+      "type": "natural",
+      "attack": 7,
+      "hit": -10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 2
+    },
+    "bear_claws": {
+      "name": "Garras de Urso",
+      "type": "natural",
+      "attack": 7,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 2
+    },
+    "saber": {
+      "name": "Sabre",
+      "type": "sword",
+      "attack": 8,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 260,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "steel_saber": {
+      "name": "Sabre de Aco",
+      "type": "sword",
+      "attack": 12,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 780,
+      "tier": 3,
+      "reforge_to": "shadow_saber",
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "shadow_saber": {
+      "name": "Sabre das Sombras",
+      "type": "sword",
+      "attack": 17,
+      "hit": 15,
+      "crit": 25,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 3
+      }
+    },
+    "recurve_bow": {
+      "name": "Arco Curto Reforcado",
+      "type": "bow",
+      "attack": 9,
+      "hit": 10,
+      "crit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 330,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "elven_shortbow": {
+      "name": "Arco Curto Elfico",
+      "type": "bow",
+      "attack": 13,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        2,
+        3
+      ],
+      "price": 820,
+      "tier": 3,
+      "reforge_to": "wind_shortbow",
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "wind_shortbow": {
+      "name": "Arco do Vento",
+      "type": "bow",
+      "attack": 17,
+      "hit": 15,
+      "crit": 15,
+      "range": [
+        2,
+        3
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 3
+      },
+      "hands": 2
+    },
+    "rotting_claws": {
+      "name": "Garras Podres",
+      "type": "natural",
+      "attack": 8,
+      "hit": -5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "frog_tongue": {
+      "name": "Lingua de Sapo",
+      "type": "natural",
+      "attack": 6,
+      "hit": 10,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "spiked_club": {
+      "name": "Clava de Espinhos",
+      "type": "natural",
+      "attack": 9,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "bone_wand": {
+      "name": "Varinha de Osso",
+      "type": "staff",
+      "attack": 3,
+      "magic": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3,
+      "hands": 2
+    },
+    "skull_staff": {
+      "name": "Cajado de Caveira",
+      "type": "staff",
+      "attack": 6,
+      "magic": 8,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 3
+      },
+      "hands": 2
+    },
+    "scorpion_pincers": {
+      "name": "Pincas de Escorpiao",
+      "type": "natural",
+      "attack": 10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "mummy_grasp": {
+      "name": "Agarrao da Mumia",
+      "type": "natural",
+      "attack": 11,
+      "hit": -5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "djinn_fists": {
+      "name": "Punhos de Areia",
+      "type": "natural",
+      "attack": 7,
+      "magic": 4,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "pharaoh_flail": {
+      "name": "Mangual do Farao",
+      "type": "rod",
+      "attack": 12,
+      "magic": 8,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 3
+      }
+    },
+    "fire_breath": {
+      "name": "Sopro de Fogo",
+      "type": "natural",
+      "attack": 9,
+      "hit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "golem_fists": {
+      "name": "Punhos de Magma",
+      "type": "natural",
+      "attack": 13,
+      "hit": -10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "imp_pitchfork": {
+      "name": "Forquilha",
+      "type": "natural",
+      "attack": 7,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 3
+    },
+    "dragon_maw": {
+      "name": "Presas do Dragao",
+      "type": "natural",
+      "attack": 16,
+      "crit": 10,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4
+    },
+    "ash_wand": {
+      "name": "Varinha de Freixo",
+      "type": "staff",
+      "hands": 1,
+      "attack": 1,
+      "magic": 3,
+      "range": [
+        1,
+        1
+      ],
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "rune_wand": {
+      "name": "Varinha Runica",
+      "type": "staff",
+      "hands": 1,
+      "attack": 2,
+      "magic": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 450,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "shadow_wand": {
+      "name": "Varinha Sombria",
+      "type": "staff",
+      "hands": 1,
+      "attack": 3,
+      "magic": 8,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1100,
+      "tier": 3,
+      "reforge_to": "ember_wand",
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "bronze_sword": {
+      "name": "Espada de Bronze",
+      "type": "sword",
+      "attack": 7,
+      "range": [
+        1,
+        1
+      ],
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "broadsword": {
+      "name": "Espada Larga",
+      "type": "sword",
+      "attack": 11,
+      "hit": -5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 420,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "knight_sword": {
+      "name": "Espada do Cavaleiro",
+      "type": "sword",
+      "attack": 15,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1250,
+      "tier": 3,
+      "bonus": {
+        "DEF": 1
+      },
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "silver_sword": {
+      "name": "Espada de Prata",
+      "type": "sword",
+      "attack": 17,
+      "hit": 5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1700,
+      "tier": 3,
+      "reforge_to": "rune_blade",
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "rune_blade": {
+      "name": "Lamina Runica",
+      "type": "sword",
+      "attack": 19,
+      "magic": 6,
+      "hit": 5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 2
+      },
+      "effects": {
+        "arcane": 50
+      }
+    },
+    "dawnbringer": {
+      "name": "Aurora dos Reis",
+      "type": "sword",
+      "attack": 25,
+      "hit": 10,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 14000,
+      "tier": 5,
+      "bonus": {
+        "FOR": 4,
+        "CAR": 3
+      },
+      "effects": {
+        "pierce": 30
+      },
+      "shop_battle": "battle_49"
+    },
+    "soul_reaper": {
+      "name": "Ceifa-Almas",
+      "type": "sword",
+      "attack": 23,
+      "hit": 5,
+      "crit": 25,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "DES": 3
+      },
+      "effects": {
+        "lifesteal": 25
+      }
+    },
+    "hatchet": {
+      "name": "Machadinha",
+      "type": "axe",
+      "attack": 6,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 110,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "bearded_axe": {
+      "name": "Machado Barbado",
+      "type": "axe",
+      "attack": 13,
+      "hit": -10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 560,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "halberd_axe": {
+      "name": "Machado-Alabarda",
+      "type": "axe",
+      "attack": 18,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1350,
+      "tier": 3,
+      "bonus": {
+        "CON": 1
+      },
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "silver_axe": {
+      "name": "Machado de Prata",
+      "type": "axe",
+      "attack": 20,
+      "hit": -5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1800,
+      "tier": 3,
+      "reforge_to": "frost_axe",
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "frost_axe": {
+      "name": "Machado Glacial",
+      "type": "axe",
+      "attack": 23,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DEF": 2
+      },
+      "effects": {
+        "double": 10
+      }
+    },
+    "worldsplitter": {
+      "name": "Fende-Mundos",
+      "type": "axe",
+      "attack": 30,
+      "hit": -5,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 15000,
+      "tier": 5,
+      "bonus": {
+        "FOR": 5
+      },
+      "effects": {
+        "pierce": 40
+      },
+      "shop_battle": "battle_49"
+    },
+    "blood_harvest": {
+      "name": "Colheita Sangrenta",
+      "type": "axe",
+      "attack": 27,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "CON": 3
+      },
+      "effects": {
+        "lifesteal": 30
+      }
+    },
+    "pike": {
+      "name": "Pique",
+      "type": "lance",
+      "attack": 8,
+      "hit": -5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 210,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "cavalry_lance": {
+      "name": "Lanca de Cavalaria",
+      "type": "lance",
+      "attack": 12,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 600,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "guard_lance": {
+      "name": "Lanca da Guarda",
+      "type": "lance",
+      "attack": 15,
+      "hit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 1150,
+      "tier": 3,
+      "bonus": {
+        "DEF": 2
+      },
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "silver_lance": {
+      "name": "Lanca de Prata",
+      "type": "lance",
+      "attack": 18,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 1700,
+      "tier": 3,
+      "reforge_to": "holy_lance",
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "holy_lance": {
+      "name": "Lanca Sagrada",
+      "type": "lance",
+      "attack": 21,
+      "magic": 4,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CAR": 2
+      },
+      "effects": {
+        "hp_on_hit": 2
+      }
+    },
+    "storm_lance": {
+      "name": "Lanca da Tempestade",
+      "type": "lance",
+      "attack": 20,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 2
+      },
+      "effects": {
+        "double": 10
+      }
+    },
+    "sun_spear": {
+      "name": "Lanca do Sol Nascente",
+      "type": "lance",
+      "attack": 27,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        3
+      ],
+      "price": 14000,
+      "tier": 5,
+      "bonus": {
+        "DEF": 3,
+        "FOR": 2
+      },
+      "shop_battle": "battle_49"
+    },
+    "wyrm_impaler": {
+      "name": "Empalador de Wyrms",
+      "type": "lance",
+      "attack": 26,
+      "hit": 5,
+      "crit": 20,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "CON": 3
+      },
+      "effects": {
+        "lance_pierce": 75
+      }
+    },
+    "short_spear": {
+      "name": "Lanca Curta",
+      "type": "spear",
+      "attack": 6,
+      "hit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 160,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "hunting_spear": {
+      "name": "Lanca de Caca",
+      "type": "spear",
+      "attack": 9,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 480,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "steel_javelin": {
+      "name": "Dardo de Aco",
+      "type": "spear",
+      "attack": 13,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 1050,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "winged_spear": {
+      "name": "Lanca Alada",
+      "type": "spear",
+      "attack": 14,
+      "hit": 10,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 1400,
+      "tier": 3,
+      "bonus": {
+        "DES": 1
+      },
+      "reforge_to": "gale_javelin",
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "gale_javelin": {
+      "name": "Dardo do Vendaval",
+      "type": "spear",
+      "attack": 18,
+      "hit": 15,
+      "crit": 10,
+      "range": [
+        1,
+        3
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 2
+      }
+    },
+    "coral_spear": {
+      "name": "Lanca de Coral",
+      "type": "spear",
+      "attack": 16,
+      "magic": 3,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CON": 2
+      },
+      "effects": {
+        "water_dmg": 15
+      }
+    },
+    "skypiercer": {
+      "name": "Rasga-Ceus",
+      "type": "spear",
+      "attack": 22,
+      "hit": 15,
+      "crit": 20,
+      "range": [
+        1,
+        3
+      ],
+      "price": 13000,
+      "tier": 5,
+      "bonus": {
+        "DES": 4
+      },
+      "effects": {
+        "double": 15
+      },
+      "shop_battle": "battle_49"
+    },
+    "poseidon_fang": {
+      "name": "Presa do Abismo",
+      "type": "spear",
+      "attack": 21,
+      "magic": 5,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        2
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "CON": 3
+      },
+      "effects": {
+        "lifesteal": 20
+      }
+    },
+    "hunting_bow": {
+      "name": "Arco de Caca",
+      "type": "bow",
+      "attack": 7,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 180,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "composite_bow": {
+      "name": "Arco Composto",
+      "type": "bow",
+      "attack": 11,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 520,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "great_bow": {
+      "name": "Arco Grande",
+      "type": "bow",
+      "attack": 16,
+      "crit": 5,
+      "range": [
+        2,
+        4
+      ],
+      "price": 1600,
+      "tier": 3,
+      "reforge_to": "starfall_bow",
+      "hands": 2,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "starfall_bow": {
+      "name": "Arco Estelar",
+      "type": "bow",
+      "attack": 19,
+      "magic": 4,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        2,
+        4
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 2
+      },
+      "hands": 2,
+      "effects": {
+        "arcane": 50
+      }
+    },
+    "moonlight_bow": {
+      "name": "Arco do Luar",
+      "type": "bow",
+      "attack": 22,
+      "hit": 20,
+      "crit": 20,
+      "range": [
+        2,
+        5
+      ],
+      "price": 14000,
+      "tier": 5,
+      "bonus": {
+        "DES": 4,
+        "SOR": 2
+      },
+      "hands": 2,
+      "shop_battle": "battle_49"
+    },
+    "phoenix_bow": {
+      "name": "Arco da Fenix",
+      "type": "bow",
+      "attack": 21,
+      "magic": 6,
+      "hit": 15,
+      "crit": 15,
+      "range": [
+        2,
+        4
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "INT": 3
+      },
+      "hands": 2,
+      "effects": {
+        "arcane": 100
+      }
+    },
+    "hand_crossbow": {
+      "name": "Besta de Mao",
+      "type": "crossbow",
+      "attack": 7,
+      "range": [
+        2,
+        2
+      ],
+      "price": 160,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "hunter_crossbow": {
+      "name": "Besta de Cacador",
+      "type": "crossbow",
+      "attack": 11,
+      "crit": 5,
+      "range": [
+        2,
+        2
+      ],
+      "price": 480,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "repeater": {
+      "name": "Besta de Repeticao",
+      "type": "crossbow",
+      "attack": 10,
+      "hit": 5,
+      "range": [
+        2,
+        2
+      ],
+      "price": 900,
+      "tier": 3,
+      "hands": 2,
+      "effects": {
+        "double": 20
+      },
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "siege_crossbow": {
+      "name": "Besta de Cerco",
+      "type": "crossbow",
+      "attack": 18,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 1500,
+      "tier": 3,
+      "reforge_to": "ballista",
+      "hands": 2,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "steel_crossbow": {
+      "name": "Besta de Aco",
+      "type": "crossbow",
+      "attack": 16,
+      "crit": 5,
+      "range": [
+        2,
+        2
+      ],
+      "price": 1300,
+      "tier": 3,
+      "reforge_to": "venom_crossbow",
+      "hands": 2,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "venom_crossbow": {
+      "name": "Besta Peconhenta",
+      "type": "crossbow",
+      "attack": 18,
+      "hit": 5,
+      "crit": 15,
+      "range": [
+        2,
+        2
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 2
+      },
+      "hands": 2,
+      "effects": {
+        "poison": 3
+      }
+    },
+    "ballista": {
+      "name": "Balestra Rúnica",
+      "type": "crossbow",
+      "attack": 22,
+      "hit": -5,
+      "crit": 5,
+      "range": [
+        2,
+        3
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 2
+      },
+      "hands": 2,
+      "effects": {
+        "pierce": 25
+      }
+    },
+    "thunder_arbalest": {
+      "name": "Arbaleta do Trovao",
+      "type": "crossbow",
+      "attack": 26,
+      "hit": 5,
+      "crit": 20,
+      "range": [
+        2,
+        3
+      ],
+      "price": 13500,
+      "tier": 5,
+      "bonus": {
+        "SOR": 3
+      },
+      "hands": 2,
+      "effects": {
+        "pierce": 40
+      },
+      "shop_battle": "battle_49"
+    },
+    "widow_maker": {
+      "name": "Faz-Viuvas",
+      "type": "crossbow",
+      "attack": 24,
+      "hit": 10,
+      "crit": 30,
+      "range": [
+        2,
+        2
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "DES": 3
+      },
+      "hands": 2,
+      "effects": {
+        "crit_mult": 2.0
+      }
+    },
+    "bronze_dagger": {
+      "name": "Adaga de Bronze",
+      "type": "dagger",
+      "attack": 4,
+      "hit": 10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 110,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "kris": {
+      "name": "Kris",
+      "type": "dagger",
+      "attack": 7,
+      "hit": 5,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 340,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "stiletto": {
+      "name": "Estilete",
+      "type": "dagger",
+      "attack": 9,
+      "hit": 20,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 800,
+      "tier": 3,
+      "reforge_to": "assassin_blade",
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "silver_dagger": {
+      "name": "Adaga de Prata",
+      "type": "dagger",
+      "attack": 12,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1200,
+      "tier": 3,
+      "reforge_to": "ritual_dagger",
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "ritual_dagger": {
+      "name": "Adaga Ritual",
+      "type": "dagger",
+      "attack": 11,
+      "magic": 6,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 3
+      },
+      "effects": {
+        "arcane": 50
+      }
+    },
+    "assassin_blade": {
+      "name": "Lamina do Assassino",
+      "type": "dagger",
+      "attack": 15,
+      "hit": 15,
+      "crit": 30,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DES": 3
+      }
+    },
+    "nightfang": {
+      "name": "Presa da Noite",
+      "type": "dagger",
+      "attack": 19,
+      "hit": 20,
+      "crit": 35,
+      "range": [
+        1,
+        1
+      ],
+      "price": 12000,
+      "tier": 5,
+      "bonus": {
+        "DES": 4,
+        "SOR": 3
+      },
+      "effects": {
+        "double": 15
+      },
+      "shop_battle": "battle_49"
+    },
+    "heartseeker": {
+      "name": "Busca-Coracoes",
+      "type": "dagger",
+      "attack": 17,
+      "magic": 4,
+      "hit": 25,
+      "crit": 30,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "SOR": 4
+      },
+      "effects": {
+        "lifesteal": 25
+      }
+    },
+    "crystal_staff": {
+      "name": "Cajado de Cristal",
+      "type": "staff",
+      "attack": 3,
+      "magic": 6,
+      "range": [
+        1,
+        1
+      ],
+      "price": 560,
+      "tier": 2,
+      "bonus": {
+        "INT": 1
+      },
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "sage_staff": {
+      "name": "Cajado do Sabio",
+      "type": "staff",
+      "attack": 4,
+      "magic": 9,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1700,
+      "tier": 3,
+      "bonus": {
+        "INT": 2
+      },
+      "hands": 2,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "ember_wand": {
+      "name": "Varinha de Brasa",
+      "type": "staff",
+      "attack": 4,
+      "magic": 11,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 3
+      },
+      "effects": {
+        "fire_pct": 15
+      }
+    },
+    "archmage_staff": {
+      "name": "Cajado do Arquimago",
+      "type": "staff",
+      "attack": 8,
+      "magic": 14,
+      "range": [
+        1,
+        1
+      ],
+      "price": 14000,
+      "tier": 5,
+      "bonus": {
+        "INT": 6
+      },
+      "hands": 2,
+      "effects": {
+        "mp_discount": 1
+      },
+      "shop_battle": "battle_49"
+    },
+    "world_tree_branch": {
+      "name": "Galho da Arvore-Mae",
+      "type": "staff",
+      "attack": 7,
+      "magic": 12,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "INT": 4,
+        "CON": 3
+      },
+      "hands": 2,
+      "effects": {
+        "heal_pct": 25,
+        "heal_aura": 1
+      }
+    },
+    "bronze_mace": {
+      "name": "Maca de Bronze",
+      "type": "rod",
+      "attack": 5,
+      "hit": -5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "flanged_mace": {
+      "name": "Maca de Flanges",
+      "type": "rod",
+      "attack": 9,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 440,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "prayer_rod": {
+      "name": "Bastao de Oracao",
+      "type": "rod",
+      "attack": 7,
+      "magic": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 900,
+      "tier": 3,
+      "bonus": {
+        "INT": 2
+      },
+      "reforge_to": "dawn_scepter",
+      "effects": {
+        "heal_pct": 10
+      },
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "silver_mace": {
+      "name": "Maca de Prata",
+      "type": "rod",
+      "attack": 14,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1400,
+      "tier": 3,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "dawn_scepter": {
+      "name": "Cetro da Alvorada",
+      "type": "rod",
+      "attack": 10,
+      "magic": 8,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CAR": 3
+      },
+      "effects": {
+        "heal_pct": 20
+      }
+    },
+    "judgement": {
+      "name": "Julgamento",
+      "type": "rod",
+      "attack": 20,
+      "magic": 6,
+      "hit": 5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 13000,
+      "tier": 5,
+      "bonus": {
+        "DEF": 3,
+        "CAR": 3
+      },
+      "effects": {
+        "vs_undead": 50
+      },
+      "shop_battle": "battle_49"
+    },
+    "saint_relic": {
+      "name": "Reliquia do Santo",
+      "type": "rod",
+      "attack": 12,
+      "magic": 12,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "INT": 4,
+        "CON": 2
+      },
+      "effects": {
+        "heal_pct": 30,
+        "revive_discount": 4
+      }
+    },
+    "iron_claymore": {
+      "name": "Claymore de Ferro",
+      "type": "greatsword",
+      "attack": 12,
+      "hit": -5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 480,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "zweihander": {
+      "name": "Espada de Duas Maos",
+      "type": "greatsword",
+      "attack": 15,
+      "hit": -10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 820,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "executioner": {
+      "name": "Espada do Carrasco",
+      "type": "greatsword",
+      "attack": 22,
+      "hit": -10,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1800,
+      "tier": 3,
+      "reforge_to": "blood_greatsword",
+      "hands": 2,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "silver_greatsword": {
+      "name": "Montante de Prata",
+      "type": "greatsword",
+      "attack": 23,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 2200,
+      "tier": 3,
+      "reforge_to": "glacier_blade",
+      "hands": 2,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "blood_greatsword": {
+      "name": "Montante Sanguinario",
+      "type": "greatsword",
+      "attack": 26,
+      "hit": -5,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CON": 3
+      },
+      "hands": 2,
+      "effects": {
+        "lifesteal": 15
+      }
+    },
+    "glacier_blade": {
+      "name": "Lamina Glacial",
+      "type": "greatsword",
+      "attack": 28,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "DEF": 3
+      },
+      "hands": 2
+    },
+    "titan_slayer": {
+      "name": "Mata-Titas",
+      "type": "greatsword",
+      "attack": 34,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 16000,
+      "tier": 5,
+      "bonus": {
+        "FOR": 5,
+        "CON": 3
+      },
+      "hands": 2,
+      "effects": {
+        "pierce": 35
+      },
+      "shop_battle": "battle_49"
+    },
+    "ragnarok_edge": {
+      "name": "Fio do Fim do Mundo",
+      "type": "greatsword",
+      "attack": 32,
+      "hit": 5,
+      "crit": 25,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "FOR": 4
+      },
+      "hands": 2,
+      "effects": {
+        "low_hp_dmg": 20
+      }
+    },
+    "spiked_cudgel": {
+      "name": "Clava Cravada",
+      "type": "maul",
+      "attack": 11,
+      "hit": -20,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 340,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "morning_star": {
+      "name": "Estrela da Manha",
+      "type": "maul",
+      "attack": 16,
+      "hit": -10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 880,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "bone_crusher": {
+      "name": "Esmaga-Ossos",
+      "type": "maul",
+      "attack": 24,
+      "hit": -15,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1900,
+      "tier": 3,
+      "reforge_to": "thunder_maul",
+      "hands": 2,
+      "effects": {
+        "pierce": 15
+      },
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "silver_maul": {
+      "name": "Malho de Prata",
+      "type": "maul",
+      "attack": 25,
+      "hit": -10,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 2300,
+      "tier": 3,
+      "hands": 2,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "thunder_maul": {
+      "name": "Malho do Trovao",
+      "type": "maul",
+      "attack": 28,
+      "hit": -5,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "FOR": 3
+      },
+      "hands": 2,
+      "effects": {
+        "pierce": 25
+      }
+    },
+    "ogre_club": {
+      "name": "Porrete do Ogro",
+      "type": "maul",
+      "attack": 31,
+      "hit": -20,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CON": 4
+      },
+      "hands": 2
+    },
+    "mountain_breaker": {
+      "name": "Quebra-Montanhas",
+      "type": "maul",
+      "attack": 36,
+      "hit": -5,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 16000,
+      "tier": 5,
+      "bonus": {
+        "FOR": 4,
+        "CON": 4
+      },
+      "hands": 2,
+      "effects": {
+        "pierce": 45
+      },
+      "shop_battle": "battle_49"
+    },
+    "volcano_heart": {
+      "name": "Coracao do Vulcao",
+      "type": "maul",
+      "attack": 34,
+      "magic": 6,
+      "hit": -5,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "CON": 5
+      },
+      "hands": 2,
+      "effects": {
+        "arcane": 100,
+        "lava_immune": 1
+      }
+    },
+    "cestus": {
+      "name": "Cesto",
+      "type": "fist",
+      "attack": 6,
+      "hit": 5,
+      "crit": 5,
+      "range": [
+        1,
+        1
+      ],
+      "price": 150,
+      "tier": 1,
+      "hands": 2,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "tiger_claws": {
+      "name": "Garras de Tigre",
+      "type": "fist",
+      "attack": 9,
+      "hit": 10,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 420,
+      "tier": 2,
+      "hands": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "spiked_gauntlets": {
+      "name": "Manoplas Cravejadas",
+      "type": "fist",
+      "attack": 14,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 950,
+      "tier": 3,
+      "reforge_to": "ki_bands",
+      "hands": 2,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "silver_knuckles": {
+      "name": "Soqueira de Prata",
+      "type": "fist",
+      "attack": 15,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 1300,
+      "tier": 3,
+      "hands": 2,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "ki_bands": {
+      "name": "Faixas do Ki",
+      "type": "fist",
+      "attack": 14,
+      "magic": 6,
+      "hit": 10,
+      "crit": 10,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "INT": 3
+      },
+      "hands": 2,
+      "effects": {
+        "tech_pct": 15
+      }
+    },
+    "iron_fist_relic": {
+      "name": "Punho de Ferro Ancestral",
+      "type": "fist",
+      "attack": 18,
+      "hit": 5,
+      "crit": 15,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 4,
+      "bonus": {
+        "CON": 3
+      },
+      "hands": 2
+    },
+    "heaven_fists": {
+      "name": "Punhos Celestiais",
+      "type": "fist",
+      "attack": 22,
+      "magic": 4,
+      "hit": 15,
+      "crit": 25,
+      "range": [
+        1,
+        1
+      ],
+      "price": 13000,
+      "tier": 5,
+      "bonus": {
+        "FOR": 3,
+        "DES": 3
+      },
+      "hands": 2,
+      "effects": {
+        "double": 20
+      },
+      "shop_battle": "battle_49"
+    },
+    "dragon_soul": {
+      "name": "Alma do Dragao",
+      "type": "fist",
+      "attack": 21,
+      "magic": 8,
+      "hit": 10,
+      "crit": 20,
+      "range": [
+        1,
+        1
+      ],
+      "price": 0,
+      "tier": 5,
+      "bonus": {
+        "INT": 3,
+        "CON": 3
+      },
+      "hands": 2,
+      "effects": {
+        "tech_pct": 25,
+        "lifesteal": 15
+      }
+    }
+  },
+  "accessories": {
+    "power_ring": {
+      "name": "Anel da Forca",
+      "kind": "ring",
+      "bonus": {
+        "FOR": 5
+      },
+      "price": 500,
+      "tier": 3,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "shield_ring": {
+      "name": "Anel do Escudo",
+      "kind": "ring",
+      "bonus": {
+        "DEF": 5
+      },
+      "price": 500,
+      "tier": 3,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "speed_ring": {
+      "name": "Anel da Velocidade",
+      "kind": "ring",
+      "bonus": {
+        "DES": 5
+      },
+      "price": 500,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "luck_ring": {
+      "name": "Anel da Sorte",
+      "kind": "ring",
+      "bonus": {
+        "SOR": 5
+      },
+      "price": 500,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "mind_ring": {
+      "name": "Anel da Mente",
+      "kind": "ring",
+      "bonus": {
+        "INT": 5
+      },
+      "price": 500,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "leader_emblem": {
+      "name": "Emblema do Lider",
+      "kind": "necklace",
+      "bonus": {
+        "CAR": 8
+      },
+      "price": 800,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "vigor_amulet": {
+      "name": "Amuleto do Vigor",
+      "kind": "necklace",
+      "bonus": {
+        "CON": 4
+      },
+      "price": 600,
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "sage_pendant": {
+      "name": "Pingente do Sabio",
+      "kind": "necklace",
+      "bonus": {
+        "INT": 3,
+        "CAR": 2
+      },
+      "price": 700,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "linen_shirt": {
+      "name": "Camisa de Linho",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 2
+      },
+      "price": 200,
+      "tier": 1,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "chain_shirt": {
+      "name": "Camisa de Malha",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 4,
+        "DES": -1
+      },
+      "price": 650,
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "silk_shirt": {
+      "name": "Camisa de Seda",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 2,
+        "INT": 2
+      },
+      "price": 600,
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "topaz_earring": {
+      "name": "Brinco de Topazio",
+      "kind": "earring",
+      "bonus": {
+        "SOR": 2
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "ruby_earring": {
+      "name": "Brinco de Rubi",
+      "kind": "earring",
+      "bonus": {
+        "FOR": 2
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "sapphire_earring": {
+      "name": "Brinco de Safira",
+      "kind": "earring",
+      "bonus": {
+        "INT": 2
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "bandana": {
+      "name": "Bandana",
+      "kind": "head",
+      "bonus": {
+        "DES": 2
+      },
+      "price": 250,
+      "tier": 1,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "iron_circlet": {
+      "name": "Tiara de Ferro",
+      "kind": "head",
+      "bonus": {
+        "DEF": 2,
+        "CON": 1
+      },
+      "price": 450,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "sage_circlet": {
+      "name": "Tiara do Sabio",
+      "kind": "head",
+      "bonus": {
+        "INT": 3
+      },
+      "price": 600,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "leather_jerkin": {
+      "name": "Gibao de Couro",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 1,
+        "DES": 1
+      },
+      "price": 150,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "studded_leather": {
+      "name": "Couraca de Couro Batido",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "DES": 1
+      },
+      "price": 520,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "elven_mail": {
+      "name": "Malha Elfica",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 4,
+        "DES": 2
+      },
+      "price": 1500,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "scale_mail": {
+      "name": "Cota de Escamas",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "DES": -1
+      },
+      "price": 300,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "plate_armor": {
+      "name": "Armadura de Placas",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 5,
+        "DES": -2
+      },
+      "price": 900,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "heavy_steel_armor": {
+      "name": "Armadura de Aco Pesado",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 7,
+        "CON": 1,
+        "DES": -2
+      },
+      "price": 2200,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "apprentice_robe": {
+      "name": "Tunica de Aprendiz",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 1,
+        "INT": 2
+      },
+      "price": 140,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "sage_robe": {
+      "name": "Manto do Sabio",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 1,
+        "INT": 4
+      },
+      "price": 560,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "arcane_robe": {
+      "name": "Manto Arcano",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2,
+        "INT": 5,
+        "SOR": 1
+      },
+      "price": 1600,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "buckler": {
+      "name": "Broquel",
+      "kind": "shield",
+      "bonus": {
+        "DEF": 2
+      },
+      "price": 200,
+      "classes": [
+        "bishop",
+        "gladiator",
+        "knight",
+        "paladin",
+        "priest",
+        "turtle_bishop",
+        "turtle_priest",
+        "warrior"
+      ]
+    },
+    "iron_shield": {
+      "name": "Escudo de Ferro",
+      "kind": "shield",
+      "bonus": {
+        "DEF": 4
+      },
+      "price": 600,
+      "classes": [
+        "bishop",
+        "gladiator",
+        "knight",
+        "paladin",
+        "priest",
+        "turtle_bishop",
+        "turtle_priest",
+        "warrior"
+      ]
+    },
+    "knight_shield": {
+      "name": "Escudo do Cavaleiro",
+      "kind": "shield",
+      "bonus": {
+        "DEF": 6,
+        "CON": 1
+      },
+      "price": 1500,
+      "classes": [
+        "bishop",
+        "gladiator",
+        "knight",
+        "paladin",
+        "priest",
+        "turtle_bishop",
+        "turtle_priest",
+        "warrior"
+      ]
+    },
+    "padded_vest": {
+      "name": "Colete Acolchoado",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2
+      },
+      "price": 140,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "hide_armor": {
+      "name": "Armadura de Pele",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2,
+        "CON": 1
+      },
+      "price": 260,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "ranger_coat": {
+      "name": "Casaco de Patrulheiro",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "DES": 2
+      },
+      "price": 700,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "brigandine": {
+      "name": "Brigantina",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 4,
+        "CON": 1
+      },
+      "price": 900,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "shadow_leather": {
+      "name": "Couro Sombrio",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 4,
+        "DES": 2,
+        "SOR": 1
+      },
+      "price": 1250,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "dragonhide": {
+      "name": "Couro de Dragao",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 6,
+        "DES": 2
+      },
+      "price": 2400,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "mithril_vest": {
+      "name": "Colete de Mithril",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 7,
+        "DES": 3
+      },
+      "price": 3200,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 4,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "wind_dancer": {
+      "name": "Veste do Dancarino do Vento",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 7,
+        "DES": 5,
+        "SOR": 3
+      },
+      "price": 13000,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 5,
+      "effects": {
+        "evasion": 15
+      },
+      "shop_battle": "battle_49"
+    },
+    "nightshade_garb": {
+      "name": "Traje da Beladona",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 6,
+        "DES": 4
+      },
+      "price": 0,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "archer",
+        "sniper",
+        "rogue",
+        "assassin",
+        "winged_warrior",
+        "sky_lord",
+        "merman",
+        "tide_lord",
+        "monk",
+        "dragon_master",
+        "barbarian",
+        "berserker",
+        "bard",
+        "troubadour"
+      ],
+      "look": "light",
+      "tier": 5,
+      "effects": {
+        "immune": 1,
+        "double": 10
+      }
+    },
+    "ring_mail": {
+      "name": "Cota de Aneis",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3
+      },
+      "price": 220,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "chain_mail": {
+      "name": "Cota de Malha",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 4,
+        "DES": -1
+      },
+      "price": 450,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "banded_mail": {
+      "name": "Armadura de Talas",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 6,
+        "DES": -2
+      },
+      "price": 1200,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "knight_plate": {
+      "name": "Placas do Cavaleiro",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 7,
+        "DES": -1,
+        "CON": 1
+      },
+      "price": 1700,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "fortress_plate": {
+      "name": "Placas da Fortaleza",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 9,
+        "CON": 2,
+        "DES": -3
+      },
+      "price": 2900,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 4,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "silver_plate": {
+      "name": "Armadura de Prata",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 9,
+        "DES": -1
+      },
+      "price": 3400,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "dragon_plate": {
+      "name": "Armadura de Dragao",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 11,
+        "CON": 2,
+        "DES": -2
+      },
+      "price": 4500,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 4,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "titan_bulwark": {
+      "name": "Baluarte do Tita",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 14,
+        "CON": 4
+      },
+      "price": 15000,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 5,
+      "effects": {
+        "hp_regen": 5
+      },
+      "shop_battle": "battle_49"
+    },
+    "hellforged_plate": {
+      "name": "Placas Forjadas no Inferno",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 12,
+        "FOR": 3
+      },
+      "price": 0,
+      "classes": [
+        "warrior",
+        "gladiator",
+        "knight",
+        "paladin",
+        "barbarian",
+        "berserker"
+      ],
+      "look": "heavy",
+      "tier": 5,
+      "effects": {
+        "lava_immune": 1,
+        "counter": 15
+      }
+    },
+    "cotton_robe": {
+      "name": "Tunica de Algodao",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 1,
+        "INT": 1,
+        "SOR": 1
+      },
+      "price": 100,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "acolyte_robe": {
+      "name": "Habito de Acolito",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 1,
+        "INT": 2,
+        "CAR": 1
+      },
+      "price": 220,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 1,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "mystic_robe": {
+      "name": "Manto Mistico",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2,
+        "INT": 4,
+        "SOR": 1
+      },
+      "price": 780,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "silk_robe": {
+      "name": "Manto de Seda",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2,
+        "INT": 5
+      },
+      "price": 1000,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "shadow_robe": {
+      "name": "Manto das Sombras",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 2,
+        "INT": 6,
+        "DES": 1
+      },
+      "price": 2100,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 3,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "starweave_robe": {
+      "name": "Manto Tecido de Estrelas",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "INT": 7
+      },
+      "price": 2800,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "high_priest_vestment": {
+      "name": "Paramento do Sumo-Sacerdote",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "INT": 6,
+        "CAR": 3
+      },
+      "price": 3000,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 4,
+      "effects": {
+        "heal_pct": 10
+      },
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "archmage_mantle": {
+      "name": "Manto do Arquimago",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 4,
+        "INT": 10
+      },
+      "price": 14000,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 5,
+      "effects": {
+        "mp_regen": 3
+      },
+      "shop_battle": "battle_49"
+    },
+    "void_robe": {
+      "name": "Manto do Vazio",
+      "kind": "armor",
+      "bonus": {
+        "DEF": 3,
+        "INT": 9
+      },
+      "price": 0,
+      "classes": [
+        "mage",
+        "archmage",
+        "priest",
+        "bishop",
+        "turtle_priest",
+        "turtle_bishop",
+        "necromancer",
+        "lich"
+      ],
+      "look": "robe",
+      "tier": 5,
+      "effects": {
+        "spell_pct": 15
+      }
+    },
+    "cloth_tunic": {
+      "name": "Tunica de Pano",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 1,
+        "DES": 1
+      },
+      "price": 120,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "wool_shirt": {
+      "name": "Camisa de La",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 1,
+        "CON": 1
+      },
+      "price": 160,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "traveler_shirt": {
+      "name": "Camisa de Viajante",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 2,
+        "DES": 2
+      },
+      "price": 520,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "padded_shirt": {
+      "name": "Gibao Leve",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 3,
+        "CON": 1
+      },
+      "price": 700,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "elven_shirt": {
+      "name": "Camisa Elfica",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 3,
+        "DES": 2
+      },
+      "price": 1100,
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "mithril_shirt": {
+      "name": "Camisa de Mithril",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 5
+      },
+      "price": 1800,
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "spider_silk": {
+      "name": "Seda de Aranha",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 4,
+        "DES": 3
+      },
+      "price": 2300,
+      "tier": 4,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "phoenix_shirt": {
+      "name": "Camisa da Fenix",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 5,
+        "CON": 3
+      },
+      "price": 12000,
+      "tier": 5,
+      "effects": {
+        "hp_regen": 5,
+        "lava_immune": 1
+      },
+      "shop_battle": "battle_49"
+    },
+    "shadow_weave": {
+      "name": "Trama Sombria",
+      "kind": "shirt",
+      "bonus": {
+        "DEF": 4,
+        "DES": 4,
+        "SOR": 3
+      },
+      "price": 0,
+      "tier": 5,
+      "effects": {
+        "evasion": 15
+      }
+    },
+    "copper_ring": {
+      "name": "Anel de Cobre",
+      "kind": "ring",
+      "bonus": {
+        "CON": 2
+      },
+      "price": 180,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "iron_ring": {
+      "name": "Anel de Ferro",
+      "kind": "ring",
+      "bonus": {
+        "DEF": 2
+      },
+      "price": 200,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "silver_ring": {
+      "name": "Anel de Prata",
+      "kind": "ring",
+      "bonus": {
+        "SOR": 3
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "jade_ring": {
+      "name": "Anel de Jade",
+      "kind": "ring",
+      "bonus": {
+        "INT": 2,
+        "CAR": 2
+      },
+      "price": 450,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "ruby_ring": {
+      "name": "Anel de Rubi",
+      "kind": "ring",
+      "bonus": {
+        "FOR": 3,
+        "DES": 2
+      },
+      "price": 1100,
+      "tier": 4,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "emerald_ring": {
+      "name": "Anel de Esmeralda",
+      "kind": "ring",
+      "bonus": {
+        "DES": 3,
+        "SOR": 3
+      },
+      "price": 1300,
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "ring_of_kings": {
+      "name": "Anel dos Reis",
+      "kind": "ring",
+      "bonus": {
+        "FOR": 4,
+        "DES": 4,
+        "CON": 4,
+        "DEF": 4
+      },
+      "price": 15000,
+      "tier": 5,
+      "shop_battle": "battle_49"
+    },
+    "vampire_ring": {
+      "name": "Anel Vampirico",
+      "kind": "ring",
+      "bonus": {
+        "FOR": 3
+      },
+      "price": 0,
+      "tier": 5,
+      "effects": {
+        "lifesteal": 15
+      }
+    },
+    "bronze_earring": {
+      "name": "Brinco de Bronze",
+      "kind": "earring",
+      "bonus": {
+        "DEF": 1
+      },
+      "price": 120,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "pearl_earring": {
+      "name": "Brinco de Perola",
+      "kind": "earring",
+      "bonus": {
+        "INT": 1,
+        "CAR": 1
+      },
+      "price": 220,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "emerald_earring": {
+      "name": "Brinco de Esmeralda",
+      "kind": "earring",
+      "bonus": {
+        "DES": 2
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "amethyst_earring": {
+      "name": "Brinco de Ametista",
+      "kind": "earring",
+      "bonus": {
+        "INT": 3,
+        "SOR": 1
+      },
+      "price": 650,
+      "tier": 3,
+      "shop": [
+        3,
+        3
+      ]
+    },
+    "onyx_earring": {
+      "name": "Brinco de Onix",
+      "kind": "earring",
+      "bonus": {
+        "FOR": 3,
+        "DEF": 1
+      },
+      "price": 700,
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "diamond_earring": {
+      "name": "Brinco de Diamante",
+      "kind": "earring",
+      "bonus": {
+        "SOR": 4
+      },
+      "price": 1200,
+      "tier": 4,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "star_earring": {
+      "name": "Brinco Estelar",
+      "kind": "earring",
+      "bonus": {
+        "INT": 4,
+        "CAR": 2
+      },
+      "price": 1600,
+      "tier": 4,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "wind_whisper": {
+      "name": "Sussurro do Vento",
+      "kind": "earring",
+      "bonus": {
+        "DES": 4
+      },
+      "price": 12000,
+      "tier": 5,
+      "effects": {
+        "mov": 1
+      },
+      "shop_battle": "battle_49"
+    },
+    "seer_earring": {
+      "name": "Brinco do Vidente",
+      "kind": "earring",
+      "bonus": {
+        "INT": 5,
+        "SOR": 5
+      },
+      "price": 0,
+      "tier": 5,
+      "effects": {
+        "crit": 10
+      }
+    },
+    "wooden_charm": {
+      "name": "Amuleto de Madeira",
+      "kind": "necklace",
+      "bonus": {
+        "CON": 1,
+        "SOR": 1
+      },
+      "price": 150,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "tooth_necklace": {
+      "name": "Colar de Presas",
+      "kind": "necklace",
+      "bonus": {
+        "FOR": 2
+      },
+      "price": 250,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "holy_symbol": {
+      "name": "Simbolo Sagrado",
+      "kind": "necklace",
+      "bonus": {
+        "INT": 2,
+        "CAR": 2
+      },
+      "price": 400,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "silver_locket": {
+      "name": "Medalhao de Prata",
+      "kind": "necklace",
+      "bonus": {
+        "DEF": 2,
+        "SOR": 2
+      },
+      "price": 550,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "warrior_torc": {
+      "name": "Torque do Guerreiro",
+      "kind": "necklace",
+      "bonus": {
+        "FOR": 3,
+        "CON": 2
+      },
+      "price": 900,
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "mana_pendant": {
+      "name": "Pingente de Mana",
+      "kind": "necklace",
+      "bonus": {
+        "INT": 4
+      },
+      "price": 1000,
+      "tier": 4,
+      "effects": {
+        "mp_regen": 1
+      },
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "heart_amulet": {
+      "name": "Amuleto do Coracao",
+      "kind": "necklace",
+      "bonus": {
+        "CON": 5
+      },
+      "price": 1500,
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "dragon_heart": {
+      "name": "Coracao de Dragao",
+      "kind": "necklace",
+      "bonus": {
+        "CON": 6,
+        "FOR": 3
+      },
+      "price": 14000,
+      "tier": 5,
+      "effects": {
+        "hp_regen": 5
+      },
+      "shop_battle": "battle_49"
+    },
+    "soul_chain": {
+      "name": "Corrente das Almas",
+      "kind": "necklace",
+      "bonus": {
+        "INT": 5,
+        "CAR": 5
+      },
+      "price": 0,
+      "tier": 5,
+      "effects": {
+        "mp_regen": 2,
+        "heal_aura": 1
+      }
+    },
+    "headband": {
+      "name": "Faixa de Testa",
+      "kind": "head",
+      "bonus": {
+        "DES": 1
+      },
+      "price": 100,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "leather_cap": {
+      "name": "Gorro de Couro",
+      "kind": "head",
+      "bonus": {
+        "DEF": 1,
+        "CON": 1
+      },
+      "price": 180,
+      "tier": 1,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "red_bandana": {
+      "name": "Bandana Vermelha",
+      "kind": "head",
+      "bonus": {
+        "FOR": 2,
+        "DES": 1
+      },
+      "price": 300,
+      "tier": 2,
+      "shop": [
+        2,
+        2
+      ]
+    },
+    "feather_band": {
+      "name": "Faixa de Penas",
+      "kind": "head",
+      "bonus": {
+        "DES": 3
+      },
+      "price": 600,
+      "tier": 2,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "silver_circlet": {
+      "name": "Tiara de Prata",
+      "kind": "head",
+      "bonus": {
+        "INT": 3,
+        "CAR": 2
+      },
+      "price": 900,
+      "tier": 3,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "war_bandana": {
+      "name": "Bandana de Guerra",
+      "kind": "head",
+      "bonus": {
+        "FOR": 3,
+        "DES": 2
+      },
+      "price": 1200,
+      "tier": 3,
+      "shop": [
+        4,
+        4
+      ]
+    },
+    "mithril_circlet": {
+      "name": "Tiara de Mithril",
+      "kind": "head",
+      "bonus": {
+        "DEF": 3,
+        "INT": 3
+      },
+      "price": 1800,
+      "tier": 4,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "crown_of_valor": {
+      "name": "Coroa do Valor",
+      "kind": "head",
+      "bonus": {
+        "CAR": 6,
+        "DEF": 3
+      },
+      "price": 13000,
+      "tier": 5,
+      "effects": {
+        "counter": 15
+      },
+      "shop_battle": "battle_49"
+    },
+    "berserker_band": {
+      "name": "Faixa do Berserker",
+      "kind": "head",
+      "bonus": {
+        "FOR": 5
+      },
+      "price": 0,
+      "tier": 5,
+      "effects": {
+        "low_hp_dmg": 25
+      }
+    },
+    "elite_vampiric": {
+      "name": "Traco: Vampirico",
+      "kind": "elite",
+      "bonus": {},
+      "price": 0,
+      "hidden": true,
+      "effects": {
+        "lifesteal": 20
+      }
+    },
+    "elite_regen": {
+      "name": "Traco: Regenerante",
+      "kind": "elite",
+      "bonus": {},
+      "price": 0,
+      "hidden": true,
+      "effects": {
+        "hp_regen": 8
+      }
+    }
+  },
+  "consumables": {
+    "herb": {
+      "name": "Erva Medicinal",
+      "kind": "heal_hp",
+      "power": 15,
+      "price": 20,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "healing_seed": {
+      "name": "Semente Curativa",
+      "kind": "heal_hp",
+      "power": 40,
+      "price": 120,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "mana_water": {
+      "name": "Agua de Mana",
+      "kind": "heal_mp",
+      "power": 10,
+      "price": 150,
+      "shop": [
+        1,
+        3
+      ]
+    },
+    "power_water": {
+      "name": "Agua da Forca",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "FOR",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "protect_milk": {
+      "name": "Leite Protetor",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "DEF",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "mint_leaf": {
+      "name": "Folha de Hortela",
+      "kind": "heal_hp",
+      "power": 10,
+      "price": 12,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "bitter_root": {
+      "name": "Raiz Amarga",
+      "kind": "heal_hp",
+      "power": 25,
+      "price": 45,
+      "shop": [
+        1,
+        3
+      ]
+    },
+    "sun_flower": {
+      "name": "Flor-do-Sol",
+      "kind": "heal_hp",
+      "power": 60,
+      "price": 220,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "elder_herb": {
+      "name": "Erva Ancia",
+      "kind": "heal_hp",
+      "power": 90,
+      "price": 380,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "blue_leaf": {
+      "name": "Folha Azul",
+      "kind": "heal_mp",
+      "power": 5,
+      "price": 40,
+      "shop": [
+        1,
+        1
+      ]
+    },
+    "moon_herb": {
+      "name": "Erva Lunar",
+      "kind": "heal_mp",
+      "power": 10,
+      "price": 90,
+      "shop": [
+        1,
+        3
+      ]
+    },
+    "star_moss": {
+      "name": "Musgo Estelar",
+      "kind": "heal_mp",
+      "power": 18,
+      "price": 200,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "sage_root": {
+      "name": "Raiz do Sabio",
+      "kind": "heal_mp",
+      "power": 25,
+      "price": 320,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "minor_potion": {
+      "name": "Pocao Menor",
+      "kind": "heal_hp",
+      "power": 30,
+      "price": 60,
+      "shop": [
+        1,
+        2
+      ]
+    },
+    "potion": {
+      "name": "Pocao",
+      "kind": "heal_hp",
+      "power": 60,
+      "price": 150,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "greater_potion": {
+      "name": "Pocao Maior",
+      "kind": "heal_hp",
+      "power": 100,
+      "price": 320,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "supreme_potion": {
+      "name": "Pocao Suprema",
+      "kind": "heal_hp",
+      "power": 160,
+      "price": 600,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "life_elixir": {
+      "name": "Elixir da Vida",
+      "kind": "heal_hp",
+      "power": 9999,
+      "price": 1500,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "minor_ether": {
+      "name": "Eter Menor",
+      "kind": "heal_mp",
+      "power": 15,
+      "price": 180,
+      "shop": [
+        2,
+        3
+      ]
+    },
+    "ether": {
+      "name": "Eter",
+      "kind": "heal_mp",
+      "power": 25,
+      "price": 320,
+      "shop": [
+        3,
+        4
+      ]
+    },
+    "greater_ether": {
+      "name": "Eter Maior",
+      "kind": "heal_mp",
+      "power": 40,
+      "price": 520,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "supreme_ether": {
+      "name": "Eter Supremo",
+      "kind": "heal_mp",
+      "power": 9999,
+      "price": 1200,
+      "shop": [
+        5,
+        5
+      ]
+    },
+    "grand_elixir": {
+      "name": "Grande Elixir",
+      "kind": "heal_all",
+      "power": 9999,
+      "price": 3000,
+      "shop_battle": "battle_49"
+    },
+    "rage_potion": {
+      "name": "Pocao da Furia",
+      "kind": "buff",
+      "power": 15,
+      "buffs": [
+        "attack"
+      ],
+      "turns": 3,
+      "price": 250,
+      "shop": [
+        2,
+        5
+      ]
+    },
+    "iron_skin": {
+      "name": "Pocao Pele de Ferro",
+      "kind": "buff",
+      "power": 20,
+      "buffs": [
+        "defense"
+      ],
+      "turns": 3,
+      "price": 250,
+      "shop": [
+        2,
+        5
+      ]
+    },
+    "swift_potion": {
+      "name": "Pocao da Agilidade",
+      "kind": "buff",
+      "power": 20,
+      "buffs": [
+        "agility"
+      ],
+      "turns": 3,
+      "price": 250,
+      "shop": [
+        2,
+        5
+      ]
+    },
+    "hero_tonic": {
+      "name": "Tonico do Heroi",
+      "kind": "buff",
+      "power": 15,
+      "buffs": [
+        "attack",
+        "defense",
+        "agility"
+      ],
+      "turns": 3,
+      "price": 900,
+      "shop": [
+        4,
+        5
+      ]
+    },
+    "antidote": {
+      "name": "Antidoto",
+      "kind": "cure",
+      "power": 0,
+      "turns": 3,
+      "price": 40,
+      "shop": [
+        1,
+        5
+      ]
+    },
+    "holy_water": {
+      "name": "Agua Benta",
+      "kind": "ward",
+      "power": 0,
+      "turns": 3,
+      "price": 120,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "phoenix_feather": {
+      "name": "Pena da Fenix",
+      "kind": "revive",
+      "power": 50,
+      "price": 5000,
+      "shop_battle": "battle_49"
+    },
+    "speed_nectar": {
+      "name": "Nectar da Velocidade",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "DES",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "wisdom_tea": {
+      "name": "Cha da Sabedoria",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "INT",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "luck_clover": {
+      "name": "Trevo da Sorte",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "SOR",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "vigor_fruit": {
+      "name": "Fruto do Vigor",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "CON",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    },
+    "charm_perfume": {
+      "name": "Perfume do Carisma",
+      "kind": "boost",
+      "power": 2,
+      "attribute": "CAR",
+      "price": 600,
+      "shop": [
+        3,
+        5
+      ]
+    }
+  },
+  "materials": {
+    "iron_ore": {
+      "name": "Minerio de Ferro",
+      "rarity": "comum",
+      "price": 60
+    },
+    "steel_bar": {
+      "name": "Barra de Aco",
+      "rarity": "incomum",
+      "price": 220
+    },
+    "mithril": {
+      "name": "Mithril",
+      "rarity": "raro",
+      "price": 0
+    },
+    "whetstone": {
+      "name": "Pedra de Amolar",
+      "rarity": "comum",
+      "price": 40
+    },
+    "mana_crystal": {
+      "name": "Cristal de Mana",
+      "rarity": "incomum",
+      "price": 250
+    },
+    "soul_stone": {
+      "name": "Pedra da Alma",
+      "rarity": "raro",
+      "price": 0
+    },
+    "legend_shard": {
+      "name": "Fragmento Lendario",
+      "rarity": "muito raro",
+      "price": 0
+    }
+  }
+}

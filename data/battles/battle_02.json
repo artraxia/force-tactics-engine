@@ -1,0 +1,325 @@
+{
+  "id": "battle_02",
+  "name": "Fortaleza Goblin",
+  "intro": "O Rei Goblin se esconde na fortaleza ao norte. Derrote-o!",
+  "map": "maps/goblin_fort.tmx",
+  "objective": {
+    "type": "defeat_boss",
+    "boss": "Rei Goblin",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      2,
+      17
+    ],
+    [
+      1,
+      17
+    ],
+    [
+      2,
+      16
+    ],
+    [
+      2,
+      18
+    ],
+    [
+      3,
+      17
+    ],
+    [
+      1,
+      16
+    ],
+    [
+      1,
+      18
+    ],
+    [
+      3,
+      16
+    ],
+    [
+      4,
+      17
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Rei Goblin",
+      "class": "goblin_king",
+      "level": 2,
+      "weapon": "long_sword",
+      "pos": [
+        22,
+        5
+      ],
+      "ai": "hold",
+      "gold": 300,
+      "drops": [
+        {
+          "material": "mithril",
+          "chance": 100
+        },
+        {
+          "item": {
+            "kind": "weapon",
+            "id": "steel_sword"
+          },
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "name": "Guarda",
+      "class": "goblin",
+      "level": 4,
+      "weapon": "hand_axe",
+      "pos": [
+        21,
+        4
+      ],
+      "ai": "hold",
+      "gold": 40,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Guarda",
+      "class": "goblin",
+      "level": 4,
+      "weapon": "hand_axe",
+      "pos": [
+        23,
+        4
+      ],
+      "ai": "hold",
+      "gold": 40,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Curandeiro",
+      "class": "goblin_shaman",
+      "level": 4,
+      "weapon": "wooden_staff",
+      "pos": [
+        23,
+        2
+      ],
+      "ai": "hold",
+      "gold": 50,
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 60
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 4,
+      "weapon": "fangs",
+      "pos": [
+        14,
+        10
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 4,
+      "weapon": "fangs",
+      "pos": [
+        15,
+        11
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 3,
+      "weapon": "claws",
+      "pos": [
+        17,
+        8
+      ],
+      "gold": 15
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 3,
+      "weapon": "claws",
+      "pos": [
+        18,
+        9
+      ],
+      "gold": 15
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 4,
+      "weapon": "short_bow",
+      "pos": [
+        25,
+        9
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 60
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 4,
+      "weapon": "wooden_staff",
+      "pos": [
+        26,
+        11
+      ],
+      "gold": 45,
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 4,
+      "weapon": "hand_axe",
+      "pos": [
+        12,
+        13
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 60
+        }
+      ]
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 4,
+      "weapon": "hand_axe",
+      "pos": [
+        13,
+        14
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 60
+        }
+      ]
+    }
+  ],
+  "next": "battle_06",
+  "reward_gold": 900,
+  "town": {
+    "name": "Cidade de Varen",
+    "greeting": "Varen e a ultima cidade antes das colinas. Equipem-se bem.",
+    "weapons": [
+      "long_sword",
+      "battle_axe",
+      "iron_lance",
+      "iron_javelin",
+      "long_bow",
+      "light_crossbow",
+      "dagger",
+      "oak_staff",
+      "iron_mace",
+      "iron_knuckles",
+      "saber",
+      "recurve_bow",
+      "ash_wand",
+      "bronze_greatsword",
+      "sledgehammer",
+      "short_sword",
+      "hand_axe",
+      "bronze_lance",
+      "javelin",
+      "short_bow",
+      "knife",
+      "wooden_staff",
+      "rod",
+      "leather_wraps",
+      "bronze_sword",
+      "hatchet",
+      "pike",
+      "short_spear",
+      "hunting_bow",
+      "hand_crossbow",
+      "bronze_dagger",
+      "bronze_mace",
+      "iron_claymore",
+      "spiked_cudgel",
+      "cestus"
+    ],
+    "items": [
+      "herb",
+      "mana_water",
+      "linen_shirt",
+      "topaz_earring",
+      "bandana",
+      "leather_jerkin",
+      "scale_mail",
+      "apprentice_robe",
+      "buckler",
+      "padded_vest",
+      "hide_armor",
+      "ring_mail",
+      "chain_mail",
+      "cotton_robe",
+      "acolyte_robe",
+      "cloth_tunic",
+      "wool_shirt",
+      "copper_ring",
+      "iron_ring",
+      "silver_ring",
+      "bronze_earring",
+      "pearl_earring",
+      "wooden_charm",
+      "tooth_necklace",
+      "headband",
+      "leather_cap",
+      "mint_leaf",
+      "bitter_root",
+      "blue_leaf",
+      "moon_herb",
+      "minor_potion",
+      "antidote"
+    ],
+    "materials": [
+      "iron_ore",
+      "steel_bar",
+      "mana_crystal"
+    ]
+  }
+}

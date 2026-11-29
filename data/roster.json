@@ -1,0 +1,135 @@
+{
+  "_doc": "Herois disponiveis na selecao de grupo (tela inicial e Quartel > Formacao). O primeiro e o lider e sempre entra. \"renamed\": {nome_antigo: nome_novo} aplicado ao Continuar em saves antigos.",
+  "leader": "Aldo",
+  "heroes": [
+    {
+      "name": "Aldo",
+      "class": "warrior",
+      "level": 3,
+      "weapon": "short_sword",
+      "items": [
+        "herb",
+        "herb"
+      ]
+    },
+    {
+      "name": "Claudius",
+      "class": "knight",
+      "level": 3,
+      "weapon": "bronze_lance",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Caio",
+      "class": "winged_warrior",
+      "level": 2,
+      "weapon": "javelin",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Dora",
+      "class": "merman",
+      "level": 2,
+      "weapon": "javelin"
+    },
+    {
+      "name": "Elias",
+      "class": "mage",
+      "level": 2,
+      "weapon": "wooden_staff",
+      "items": [
+        "mana_water"
+      ]
+    },
+    {
+      "name": "Fiora",
+      "class": "priest",
+      "level": 2,
+      "weapon": "wooden_staff",
+      "accessory": "leader_emblem",
+      "items": [
+        "healing_seed"
+      ]
+    },
+    {
+      "name": "Tome",
+      "class": "turtle_priest",
+      "level": 2,
+      "weapon": "rod",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Rica",
+      "class": "archer",
+      "level": 3,
+      "weapon": "short_bow",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Nina",
+      "class": "rogue",
+      "level": 3,
+      "weapon": "knife",
+      "equipment": [
+        "bandana"
+      ],
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Vento",
+      "class": "necromancer",
+      "level": 3,
+      "weapon": "dagger",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Denis",
+      "class": "monk",
+      "level": 3,
+      "weapon": "leather_wraps",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Borg",
+      "class": "barbarian",
+      "level": 3,
+      "weapon": "bronze_greatsword",
+      "items": [
+        "herb"
+      ]
+    },
+    {
+      "name": "Liliana",
+      "class": "bard",
+      "level": 3,
+      "weapon": "short_bow",
+      "offhand": "knife",
+      "equipment": [
+        "leather_jerkin"
+      ],
+      "items": [
+        "herb"
+      ]
+    }
+  ],
+  "renamed": {
+    "Bruna": "Claudius",
+    "Tof": "Claudius",
+    "Morwen": "Vento",
+    "Gael": "Rica"
+  }
+}

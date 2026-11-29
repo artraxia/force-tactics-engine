@@ -1,0 +1,823 @@
+{
+  "_doc": "kind: damage|heal. target: enemy|ally. Cada nivel: mp, power, range [min,max] (0 = pode mirar em si mesmo), area = raio em casas (0 = alvo unico, 1 = cruz de 5 casas...). drain_pct = chance (%) de o dano causado voltar como HP para quem conjurou. stat = attack: tecnica marcial (dano = ataque fisico + power - defesa, como um golpe que nao erra). style = strike (animacao de golpe) | ki (pose especial). kind revive: reergue um aliado caido (power = % do HP maximo); alcance real pelo nivel do conjurador (core/combat/revive.py). kind buff: o aliado ganha +power% em buff_stat (attack|defense|agility) por turns turnos dele (core/combat/buffs.py). buff_stat stealth (Bomba de Fumaca, core/combat/stealth.py): power = +% critico, mov = casas extras; inimigos nao miram (area ainda atinge); some ao atacar. Tecnicas de arma (core/combat/techniques.py): weapon = tipos de arma exigidos; weapon_range = alcance da arma equipada; crit_pct = critico garantido com +crit_pct% de dano (stealth_crit_pct com furtividade); stun = turnos que o alvo perde (chefes: 1); dmg_pct = % do dano. bleed_pct/bleed_turns = sangramento (% do HP maximo por turno do alvo). puppet = Pacto dos Ossos: se o golpe matar, o alvo se ergue como marionete do conjurador por N turnos (IA) e no turno seguinte desaba, atordoando 1 turno os inimigos colados (core/combat/puppet.py).",
+  "spells": {
+    "blaze": {
+      "name": "Chama",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 2,
+          "power": 8,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 5,
+          "power": 12,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 8,
+          "power": 16,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 10,
+          "power": 26,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "freeze": {
+      "name": "Gelo",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 3,
+          "power": 10,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 7,
+          "power": 14,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 10,
+          "power": 20,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "bolt": {
+      "name": "Raio",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 8,
+          "power": 20,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        },
+        {
+          "mp": 15,
+          "power": 28,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        },
+        {
+          "mp": 20,
+          "power": 36,
+          "range": [
+            1,
+            3
+          ],
+          "area": 2
+        }
+      ]
+    },
+    "heal": {
+      "name": "Cura",
+      "kind": "heal",
+      "target": "ally",
+      "levels": [
+        {
+          "mp": 3,
+          "power": 10,
+          "range": [
+            0,
+            1
+          ],
+          "area": 0
+        },
+        {
+          "mp": 5,
+          "power": 15,
+          "range": [
+            0,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 10,
+          "power": 20,
+          "range": [
+            0,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 20,
+          "power": 999,
+          "range": [
+            0,
+            1
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "aura": {
+      "name": "Aura",
+      "kind": "heal",
+      "target": "ally",
+      "levels": [
+        {
+          "mp": 7,
+          "power": 15,
+          "range": [
+            0,
+            3
+          ],
+          "area": 1
+        },
+        {
+          "mp": 11,
+          "power": 15,
+          "range": [
+            0,
+            3
+          ],
+          "area": 2
+        },
+        {
+          "mp": 15,
+          "power": 30,
+          "range": [
+            0,
+            3
+          ],
+          "area": 2
+        }
+      ]
+    },
+    "drain": {
+      "name": "Dreno",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 3,
+          "power": 9,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 6,
+          "power": 14,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 10,
+          "power": 22,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        }
+      ],
+      "drain_pct": 60
+    },
+    "seiken": {
+      "name": "Seiken",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "levels": [
+        {
+          "mp": 3,
+          "power": 4,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        },
+        {
+          "mp": 6,
+          "power": 8,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        },
+        {
+          "mp": 9,
+          "power": 12,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "mawashi_geri": {
+      "name": "Mawashi Geri",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "levels": [
+        {
+          "mp": 5,
+          "power": 1,
+          "range": [
+            1,
+            1
+          ],
+          "area": 1
+        },
+        {
+          "mp": 9,
+          "power": 5,
+          "range": [
+            1,
+            1
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "kiai": {
+      "name": "Kiai do Dragao",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "ki",
+      "levels": [
+        {
+          "mp": 7,
+          "power": 5,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 12,
+          "power": 10,
+          "range": [
+            1,
+            3
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "ibuki": {
+      "name": "Ibuki",
+      "kind": "heal",
+      "target": "ally",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 9,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        },
+        {
+          "mp": 8,
+          "power": 16,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "thorns": {
+      "name": "Espinheiro",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 7,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 8,
+          "power": 13,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "miasma": {
+      "name": "Miasma",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 8,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 8,
+          "power": 14,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "sandstorm": {
+      "name": "Tempestade de Areia",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 5,
+          "power": 7,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 9,
+          "power": 12,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "dragon_fire": {
+      "name": "Fogo do Dragao",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 8,
+          "power": 14,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "revive": {
+      "name": "Ressurreicao",
+      "kind": "revive",
+      "target": "ally",
+      "levels": [
+        {
+          "mp": 12,
+          "power": 50,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "song": {
+      "name": "Cancao",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "attack",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 10,
+          "turns": 3,
+          "range": [
+            1,
+            3
+          ],
+          "area": 0
+        },
+        {
+          "mp": 6,
+          "power": 15,
+          "turns": 3,
+          "range": [
+            1,
+            4
+          ],
+          "area": 0
+        },
+        {
+          "mp": 8,
+          "power": 20,
+          "turns": 3,
+          "range": [
+            1,
+            4
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "holy": {
+      "name": "Luz Celestial",
+      "kind": "damage",
+      "target": "enemy",
+      "levels": [
+        {
+          "mp": 3,
+          "power": 8,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 6,
+          "power": 12,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 9,
+          "power": 16,
+          "range": [
+            1,
+            2
+          ],
+          "area": 1
+        },
+        {
+          "mp": 13,
+          "power": 24,
+          "range": [
+            1,
+            3
+          ],
+          "area": 1
+        }
+      ]
+    },
+    "protect": {
+      "name": "Escudo Sagrado",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "defense",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 15,
+          "turns": 3,
+          "range": [
+            0,
+            2
+          ],
+          "area": 0,
+          "targets": 1
+        },
+        {
+          "mp": 6,
+          "power": 15,
+          "turns": 3,
+          "range": [
+            0,
+            2
+          ],
+          "area": 1,
+          "targets": 2
+        },
+        {
+          "mp": 8,
+          "power": 20,
+          "turns": 3,
+          "range": [
+            0,
+            2
+          ],
+          "area": 1,
+          "targets": 3
+        },
+        {
+          "mp": 11,
+          "power": 25,
+          "turns": 3,
+          "range": [
+            0,
+            2
+          ],
+          "area": 1,
+          "targets": 4
+        }
+      ]
+    },
+    "smoke_bomb": {
+      "name": "Bomba de Fumaca",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "stealth",
+      "stat": "attack",
+      "style": "smoke",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 25,
+          "turns": 2,
+          "mov": 1,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        },
+        {
+          "mp": 6,
+          "power": 35,
+          "turns": 2,
+          "mov": 2,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        },
+        {
+          "mp": 8,
+          "power": 50,
+          "turns": 3,
+          "mov": 2,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "backstab": {
+      "name": "Punhalada Traicoeira",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "weapon": [
+        "dagger"
+      ],
+      "crit_pct": 30,
+      "stealth_crit_pct": 60,
+      "levels": [
+        {
+          "mp": 5,
+          "power": 2,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        },
+        {
+          "mp": 7,
+          "power": 6,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "swift_slash": {
+      "name": "Corte Relampago",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "weapon": [
+        "sword"
+      ],
+      "stun": 2,
+      "dmg_pct": 90,
+      "levels": [
+        {
+          "mp": 8,
+          "power": 0,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        },
+        {
+          "mp": 10,
+          "power": 4,
+          "range": [
+            1,
+            1
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "focused_shot": {
+      "name": "Tiro Focado",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "weapon": [
+        "bow",
+        "crossbow"
+      ],
+      "weapon_range": true,
+      "stun": 2,
+      "dmg_pct": 85,
+      "levels": [
+        {
+          "mp": 8,
+          "power": 0,
+          "range": [
+            2,
+            5
+          ],
+          "area": 0
+        },
+        {
+          "mp": 10,
+          "power": 4,
+          "range": [
+            2,
+            5
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "solid_mind": {
+      "name": "Mente Solida",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "defense",
+      "stat": "attack",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 30,
+          "turns": 3,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "shadow": {
+      "name": "Sombra",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "agility",
+      "stat": "attack",
+      "levels": [
+        {
+          "mp": 4,
+          "power": 30,
+          "turns": 3,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "bleeding_shot": {
+      "name": "Flecha Sangrenta",
+      "kind": "damage",
+      "target": "enemy",
+      "stat": "attack",
+      "style": "strike",
+      "weapon": [
+        "bow",
+        "crossbow"
+      ],
+      "weapon_range": true,
+      "dmg_pct": 85,
+      "bleed_pct": 8,
+      "bleed_turns": 3,
+      "levels": [
+        {
+          "mp": 8,
+          "power": 0,
+          "range": [
+            2,
+            5
+          ],
+          "area": 0
+        },
+        {
+          "mp": 10,
+          "power": 4,
+          "range": [
+            2,
+            5
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "bone_pact": {
+      "name": "Pacto dos Ossos",
+      "kind": "damage",
+      "target": "enemy",
+      "puppet": 3,
+      "levels": [
+        {
+          "mp": 12,
+          "power": 14,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        },
+        {
+          "mp": 16,
+          "power": 22,
+          "range": [
+            1,
+            2
+          ],
+          "area": 0
+        }
+      ]
+    }
+  }
+}

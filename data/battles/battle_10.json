@@ -1,0 +1,352 @@
+{
+  "id": "battle_10",
+  "name": "Fortaleza do Senhor da Guerra",
+  "intro": "Grash, o Senhor da Guerra Orc, espera no alto da fortaleza. Acabe com a horda de uma vez.",
+  "map": "maps/c1_fortaleza_orc.tmx",
+  "objective": {
+    "type": "defeat_boss",
+    "boss": "Grash",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      14,
+      19
+    ],
+    [
+      13,
+      18
+    ],
+    [
+      12,
+      19
+    ],
+    [
+      13,
+      20
+    ],
+    [
+      14,
+      17
+    ],
+    [
+      14,
+      21
+    ],
+    [
+      15,
+      18
+    ],
+    [
+      15,
+      20
+    ],
+    [
+      16,
+      19
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Grash",
+      "class": "orc_warlord",
+      "level": 3,
+      "weapon": "warlord_cleaver",
+      "pos": [
+        14,
+        5
+      ],
+      "gold": 600,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "soul_stone",
+          "chance": 100
+        },
+        {
+          "material": "mithril",
+          "chance": 100
+        }
+      ]
+    },
+    {
+      "name": "Guarda Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "great_axe",
+      "pos": [
+        13,
+        4
+      ],
+      "gold": 70,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Guarda Orc",
+      "class": "orc",
+      "level": 6,
+      "weapon": "great_axe",
+      "pos": [
+        15,
+        4
+      ],
+      "gold": 70,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 4,
+      "weapon": "rune_staff",
+      "pos": [
+        12,
+        5
+      ],
+      "gold": 70,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 5,
+      "weapon": "rune_staff",
+      "pos": [
+        16,
+        5
+      ],
+      "gold": 70,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 4,
+      "weapon": "battle_axe",
+      "pos": [
+        9,
+        9
+      ],
+      "gold": 65,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "battle_axe",
+      "pos": [
+        19,
+        9
+      ],
+      "gold": 65,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 4,
+      "weapon": "battle_axe",
+      "pos": [
+        11,
+        12
+      ],
+      "gold": 65
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "battle_axe",
+      "pos": [
+        17,
+        12
+      ],
+      "gold": 65
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 4,
+      "weapon": "long_bow",
+      "pos": [
+        10,
+        2
+      ],
+      "gold": 40,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 5,
+      "weapon": "long_bow",
+      "pos": [
+        18,
+        2
+      ],
+      "gold": 40,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 4,
+      "weapon": "steel_sword",
+      "pos": [
+        23,
+        14
+      ],
+      "gold": 50,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    }
+  ],
+  "next": null,
+  "reward_gold": 2000,
+  "town": {
+    "name": "Forte Alvorada",
+    "greeting": "O forte dos homens livres. Daqui se ve a fumaca do acampamento orc.",
+    "weapons": [
+      "steel_sword",
+      "steel_axe",
+      "steel_lance",
+      "trident",
+      "steel_bow",
+      "heavy_crossbow",
+      "steel_dagger",
+      "rune_staff",
+      "holy_mace",
+      "battle_axe",
+      "long_bow",
+      "steel_gauntlets",
+      "steel_saber",
+      "ash_wand",
+      "rune_wand",
+      "bronze_greatsword",
+      "sledgehammer",
+      "greatsword",
+      "war_maul",
+      "short_sword",
+      "long_sword",
+      "hand_axe",
+      "bronze_lance",
+      "iron_lance",
+      "javelin",
+      "iron_javelin",
+      "short_bow",
+      "light_crossbow",
+      "knife",
+      "dagger",
+      "wooden_staff",
+      "oak_staff",
+      "rod",
+      "iron_mace",
+      "leather_wraps",
+      "iron_knuckles",
+      "saber",
+      "recurve_bow",
+      "bronze_sword",
+      "hatchet",
+      "pike",
+      "short_spear",
+      "hunting_bow",
+      "hand_crossbow",
+      "bronze_dagger",
+      "bronze_mace",
+      "iron_claymore",
+      "spiked_cudgel",
+      "cestus"
+    ],
+    "items": [
+      "herb",
+      "mana_water",
+      "buckler",
+      "iron_shield",
+      "linen_shirt",
+      "topaz_earring",
+      "bandana",
+      "leather_jerkin",
+      "scale_mail",
+      "apprentice_robe",
+      "padded_vest",
+      "hide_armor",
+      "ring_mail",
+      "chain_mail",
+      "cotton_robe",
+      "acolyte_robe",
+      "cloth_tunic",
+      "wool_shirt",
+      "copper_ring",
+      "iron_ring",
+      "silver_ring",
+      "bronze_earring",
+      "pearl_earring",
+      "wooden_charm",
+      "tooth_necklace",
+      "headband",
+      "leather_cap",
+      "mint_leaf",
+      "bitter_root",
+      "blue_leaf",
+      "moon_herb",
+      "minor_potion",
+      "antidote"
+    ],
+    "materials": [
+      "iron_ore",
+      "steel_bar",
+      "mana_crystal"
+    ]
+  }
+}

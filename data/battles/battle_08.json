@@ -1,0 +1,200 @@
+{
+  "id": "battle_08",
+  "name": "Ponte de Pedra",
+  "intro": "A unica travessia do rio e esta ponte. Arqueiros kobold esperam do outro lado.",
+  "map": "maps/c1_ponte_pedra.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      2,
+      7
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      4,
+      7
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 7,
+      "weapon": "long_bow",
+      "pos": [
+        15,
+        5
+      ],
+      "gold": 35,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 6,
+      "weapon": "long_bow",
+      "pos": [
+        15,
+        9
+      ],
+      "gold": 35,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 7,
+      "weapon": "long_bow",
+      "pos": [
+        18,
+        7
+      ],
+      "gold": 35,
+      "ai": "hold"
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 6,
+      "weapon": "battle_axe",
+      "pos": [
+        14,
+        7
+      ],
+      "gold": 55,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 7,
+      "weapon": "battle_axe",
+      "pos": [
+        16,
+        6
+      ],
+      "gold": 55,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 6,
+      "weapon": "long_sword",
+      "pos": [
+        17,
+        10
+      ],
+      "gold": 45
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 7,
+      "weapon": "long_sword",
+      "pos": [
+        17,
+        4
+      ],
+      "gold": 45,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 6,
+      "weapon": "oak_staff",
+      "pos": [
+        20,
+        7
+      ],
+      "gold": 60,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 7,
+      "weapon": "claws",
+      "pos": [
+        11,
+        2
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 6,
+      "weapon": "claws",
+      "pos": [
+        11,
+        12
+      ],
+      "gold": 20
+    }
+  ],
+  "next": "battle_09",
+  "reward_gold": 900
+}

@@ -1,0 +1,194 @@
+{
+  "id": "battle_05",
+  "name": "Colinas do Vento",
+  "intro": "Kobolds e morcegos vigiam as colinas. O terreno alto favorece quem chega primeiro.",
+  "map": "maps/c1_colinas.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      1,
+      7
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      3,
+      7
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 7,
+      "weapon": "short_bow",
+      "pos": [
+        13,
+        3
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 7,
+      "weapon": "short_bow",
+      "pos": [
+        17,
+        6
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Kobold Veterano",
+      "class": "kobold",
+      "level": 8,
+      "weapon": "long_bow",
+      "pos": [
+        20,
+        8
+      ],
+      "gold": 60,
+      "ai": "hold",
+      "drops": [
+        {
+          "item": {
+            "kind": "weapon",
+            "id": "long_bow"
+          },
+          "chance": 60
+        }
+      ]
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 7,
+      "weapon": "claws",
+      "pos": [
+        9,
+        3
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 7,
+      "weapon": "claws",
+      "pos": [
+        15,
+        12
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 7,
+      "weapon": "claws",
+      "pos": [
+        19,
+        13
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 7,
+      "weapon": "hand_axe",
+      "pos": [
+        12,
+        8
+      ],
+      "gold": 30
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 7,
+      "weapon": "hand_axe",
+      "pos": [
+        16,
+        10
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 7,
+      "weapon": "fangs",
+      "pos": [
+        7,
+        11
+      ],
+      "gold": 20
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 7,
+      "weapon": "wooden_staff",
+      "pos": [
+        18,
+        4
+      ],
+      "gold": 50,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    }
+  ],
+  "next": "battle_02",
+  "reward_gold": 550
+}

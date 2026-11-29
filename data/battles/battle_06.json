@@ -1,0 +1,168 @@
+{
+  "id": "battle_06",
+  "name": "Travessia do Lago",
+  "intro": "Orcs! Criaturas maiores que goblins cruzam o rio. Segure a ponte.",
+  "map": "maps/c1_travessia.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      2,
+      7
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      3,
+      6
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "battle_axe",
+      "pos": [
+        16,
+        7
+      ],
+      "gold": 50,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Orc",
+      "class": "orc",
+      "level": 5,
+      "weapon": "battle_axe",
+      "pos": [
+        18,
+        6
+      ],
+      "gold": 50,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 5,
+      "weapon": "hand_axe",
+      "pos": [
+        15,
+        4
+      ],
+      "gold": 30
+    },
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 5,
+      "weapon": "hand_axe",
+      "pos": [
+        15,
+        10
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Bandido",
+      "class": "bandit",
+      "level": 5,
+      "weapon": "long_sword",
+      "pos": [
+        19,
+        9
+      ],
+      "gold": 40
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 5,
+      "weapon": "short_bow",
+      "pos": [
+        20,
+        5
+      ],
+      "gold": 30,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 5,
+      "weapon": "oak_staff",
+      "pos": [
+        21,
+        7
+      ],
+      "gold": 55,
+      "ai": "hold",
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 5,
+      "weapon": "fangs",
+      "pos": [
+        14,
+        9
+      ],
+      "gold": 20
+    }
+  ],
+  "next": "battle_07",
+  "reward_gold": 650
+}

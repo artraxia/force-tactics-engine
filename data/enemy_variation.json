@@ -1,0 +1,40 @@
+{
+  "_doc": "Variacao de inimigos por fase (preferencia 'Inimigos variaveis'). Cada inimigo comum pode subir/descer level_delta niveis e tem swap_chance % de virar outro tipo do MESMO papel, escolhido entre os tipos que ja apareceram no capitulo (chapter_size telas) ate esta fase. Chefes (objetivo defeat_boss), guardas parados a ate 2 casas do chefe e entradas com \"fixed\": true nunca mudam. Cada inimigo fica a +-budget_pct % de forca (ameaca = dano x resistencia contra um guerreiro de referencia); o total da fase fica entre o original e +budget_pct % (senao sorteia de novo).",
+  "chapter_size": 10,
+  "swap_chance": 30,
+  "level_delta": 1,
+  "budget_pct": 10,
+  "roles": {
+    "fast": [
+      "dire_wolf",
+      "giant_bat",
+      "goblin",
+      "giant_spider",
+      "giant_frog",
+      "desert_scorpion",
+      "fire_salamander",
+      "imp"
+    ],
+    "heavy": [
+      "orc",
+      "bandit",
+      "bear",
+      "treant",
+      "zombie",
+      "bog_lizard",
+      "mummy",
+      "lava_golem"
+    ],
+    "ranged": [
+      "kobold",
+      "elf_archer",
+      "nomad_raider"
+    ],
+    "magic": [
+      "goblin_shaman",
+      "swamp_witch",
+      "sand_djinn",
+      "fire_cultist"
+    ]
+  }
+}

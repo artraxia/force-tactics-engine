@@ -1,0 +1,133 @@
+{
+  "_doc": "joins = personagens que entram no grupo nesta batalha. start_positions = posicoes do grupo, na ordem. ai dos inimigos: aggressive (padrao) | hold.",
+  "id": "battle_01",
+  "name": "Ponte do Rio",
+  "intro": "Monstros bloqueiam a estrada do rio. Abra caminho!",
+  "map": "maps/test_battle.tmx",
+  "objective": {
+    "type": "defeat_all",
+    "leader": "Aldo"
+  },
+  "joins": [],
+  "start_positions": [
+    [
+      2,
+      7
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      8
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      1,
+      9
+    ]
+  ],
+  "enemies": [
+    {
+      "name": "Goblin",
+      "class": "goblin",
+      "level": 2,
+      "weapon": "hand_axe",
+      "pos": [
+        13,
+        6
+      ],
+      "gold": 20,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 60
+        }
+      ]
+    },
+    {
+      "name": "Lobo",
+      "class": "dire_wolf",
+      "level": 2,
+      "weapon": "fangs",
+      "pos": [
+        14,
+        7
+      ],
+      "gold": 15
+    },
+    {
+      "name": "Morcego",
+      "class": "giant_bat",
+      "level": 1,
+      "weapon": "claws",
+      "pos": [
+        12,
+        4
+      ],
+      "gold": 10
+    },
+    {
+      "name": "Kobold",
+      "class": "kobold",
+      "level": 2,
+      "weapon": "short_bow",
+      "pos": [
+        16,
+        7
+      ],
+      "gold": 25,
+      "drops": [
+        {
+          "material": "iron_ore",
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "name": "Xama",
+      "class": "goblin_shaman",
+      "level": 3,
+      "weapon": "wooden_staff",
+      "pos": [
+        17,
+        6
+      ],
+      "gold": 35,
+      "drops": [
+        {
+          "material": "mana_crystal",
+          "chance": 40
+        }
+      ]
+    },
+    {
+      "name": "Sentinela",
+      "class": "goblin",
+      "level": 3,
+      "weapon": "hand_axe",
+      "pos": [
+        15,
+        10
+      ],
+      "ai": "hold",
+      "gold": 40,
+      "drops": [
+        {
+          "material": "steel_bar",
+          "chance": 35
+        }
+      ]
+    }
+  ],
+  "next": "battle_03",
+  "reward_gold": 300
+}

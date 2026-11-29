@@ -1,0 +1,20 @@
+[project]
+name = "force-tactics"
+version = "0.1.0"
+description = "Engine de RPG tatico por turnos em Python (pygame-ce + Tiled), com demo jogavel do capitulo 1"
+requires-python = ">=3.12"
+dependencies = ["pygame-ce>=2.5", "pytmx>=3.32", "numpy>=1.26", "moderngl>=5.8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["core*", "presentation*"]

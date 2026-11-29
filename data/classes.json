@@ -1,0 +1,2939 @@
+{
+  "_doc": "Atributos: FOR DES INT SOR CAR CON DEF. growth = % de chance de +1 por level (>100 garante +1 e o resto e chance). hp_growth/mp_growth = [min, max] ganho por level. mov_bonus_cap = teto do bonus de MOV vindo de DES+CON. promotion_bonus vale ao promover PARA esta classe. spells = {magia: {nivel_da_magia: nivel_do_personagem}}; magias de classes anteriores sao mantidas apos a promocao. affinity: {terrains, radius, hp_regen_pct, attack_pct, mov_pct, magic_pct} = bonus quando a unidade esta sobre (ou a <= radius casas de) um desses terrenos; a regeneracao vale no lugar da do terreno se for maior. weapon_only: {tipo: [armas]} restringe um tipo liberado a armas especificas (ex.: ladino usa arco, mas so o curto). heal_aura: {radius, hp} = aliados (exceto o proprio) a ate radius casas recuperam hp no inicio do turno deles (nao acumula entre curandeiros). offhand_weapons: tipos de arma de uma mao que a classe pode segurar na mao secundaria (2 armas); 2a arma soma 50% do ataque e 100% da magia dela. low_hp_crit: {below_pct, min_bonus, max_bonus} = abaixo de below_pct% de HP o critico sobe de min a max (proporcional). bleed_aura: {radius, hp} = inimigos a ate radius casas perdem hp no inicio do turno deles (nao mata). song_aura: {radius, def_pct, agi_pct} = aliados a ate radius casas ganham +% de DEF e de agilidade (bardos; nao acumula). one_handed: tipos de arma que a classe usa com uma mao (bardo: arco curto + adaga).",
+  "classes": {
+    "warrior": {
+      "name": "Guerreiro",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "sword",
+        "axe",
+        "dagger"
+      ],
+      "base_hp": 12,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 7,
+        "DES": 5,
+        "INT": 2,
+        "SOR": 4,
+        "CAR": 3,
+        "CON": 7,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 125,
+        "DES": 80,
+        "INT": 10,
+        "SOR": 55,
+        "CAR": 35,
+        "CON": 110,
+        "DEF": 100
+      },
+      "max_level": 40,
+      "promotes_to": "gladiator",
+      "promotion_level": 20
+    },
+    "gladiator": {
+      "name": "Gladiador",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "sword",
+        "axe",
+        "dagger"
+      ],
+      "base_hp": 20,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 12,
+        "DES": 9,
+        "INT": 3,
+        "SOR": 6,
+        "CAR": 4,
+        "CON": 12,
+        "DEF": 10
+      },
+      "growth": {
+        "FOR": 155,
+        "DES": 100,
+        "INT": 10,
+        "SOR": 65,
+        "CAR": 35,
+        "CON": 125,
+        "DEF": 115
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 3,
+        "CON": 2,
+        "DEF": 2
+      },
+      "promotion_bonus_hp": 5
+    },
+    "barbarian": {
+      "name": "Barbaro",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "greatsword",
+        "maul"
+      ],
+      "base_hp": 13,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 8,
+        "DES": 4,
+        "INT": 1,
+        "SOR": 4,
+        "CAR": 2,
+        "CON": 8,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 135,
+        "DES": 65,
+        "INT": 5,
+        "SOR": 50,
+        "CAR": 25,
+        "CON": 120,
+        "DEF": 75
+      },
+      "max_level": 40,
+      "promotes_to": "berserker",
+      "promotion_level": 20
+    },
+    "berserker": {
+      "name": "Berserker",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "greatsword",
+        "maul"
+      ],
+      "base_hp": 21,
+      "base_mp": 0,
+      "hp_growth": [
+        3,
+        5
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 13,
+        "DES": 7,
+        "INT": 1,
+        "SOR": 5,
+        "CAR": 2,
+        "CON": 13,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 170,
+        "DES": 80,
+        "INT": 5,
+        "SOR": 60,
+        "CAR": 25,
+        "CON": 150,
+        "DEF": 90
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 4,
+        "CON": 3,
+        "DEF": 1
+      },
+      "promotion_bonus_hp": 7,
+      "low_hp_crit": {
+        "below_pct": 30,
+        "min_bonus": 15,
+        "max_bonus": 35
+      }
+    },
+    "knight": {
+      "name": "Cavaleiro",
+      "movement": "cavalry",
+      "base_mov": 7,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "lance",
+        "spear"
+      ],
+      "base_hp": 11,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 6,
+        "INT": 2,
+        "SOR": 4,
+        "CAR": 4,
+        "CON": 6,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 110,
+        "DES": 110,
+        "INT": 10,
+        "SOR": 55,
+        "CAR": 45,
+        "CON": 115,
+        "DEF": 90
+      },
+      "max_level": 40,
+      "promotes_to": "paladin",
+      "promotion_level": 20
+    },
+    "paladin": {
+      "name": "Paladino",
+      "movement": "cavalry",
+      "base_mov": 7,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "lance",
+        "spear",
+        "sword"
+      ],
+      "base_hp": 20,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 11,
+        "DES": 10,
+        "INT": 3,
+        "SOR": 6,
+        "CAR": 6,
+        "CON": 11,
+        "DEF": 10
+      },
+      "growth": {
+        "FOR": 125,
+        "DES": 125,
+        "INT": 10,
+        "SOR": 65,
+        "CAR": 55,
+        "CON": 135,
+        "DEF": 110
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 2,
+        "DES": 2,
+        "CON": 2,
+        "DEF": 2
+      },
+      "promotion_bonus_hp": 4
+    },
+    "archer": {
+      "name": "Arqueiro",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "bow"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 8,
+        "INT": 2,
+        "SOR": 6,
+        "CAR": 3,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 90,
+        "DES": 135,
+        "INT": 10,
+        "SOR": 80,
+        "CAR": 35,
+        "CON": 70,
+        "DEF": 65
+      },
+      "max_level": 40,
+      "promotes_to": "sniper",
+      "promotion_level": 20
+    },
+    "sniper": {
+      "name": "Atirador",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "bow",
+        "crossbow"
+      ],
+      "base_hp": 16,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 13,
+        "INT": 3,
+        "SOR": 9,
+        "CAR": 4,
+        "CON": 7,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 110,
+        "DES": 155,
+        "INT": 10,
+        "SOR": 90,
+        "CAR": 35,
+        "CON": 80,
+        "DEF": 70
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 2,
+        "DES": 3,
+        "SOR": 2
+      },
+      "promotion_bonus_hp": 3
+    },
+    "mage": {
+      "name": "Mago",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff"
+      ],
+      "base_hp": 8,
+      "base_mp": 10,
+      "hp_growth": [
+        1,
+        1
+      ],
+      "mp_growth": [
+        1,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 2,
+        "DES": 5,
+        "INT": 9,
+        "SOR": 5,
+        "CAR": 4,
+        "CON": 3,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 20,
+        "DES": 70,
+        "INT": 145,
+        "SOR": 70,
+        "CAR": 55,
+        "CON": 45,
+        "DEF": 35
+      },
+      "max_level": 40,
+      "promotes_to": "archmage",
+      "promotion_level": 20,
+      "spells": {
+        "blaze": {
+          "1": 1,
+          "2": 8,
+          "3": 16
+        },
+        "freeze": {
+          "1": 4,
+          "2": 12,
+          "3": 20
+        }
+      },
+      "weapon_only": {
+        "staff": [
+          "wooden_staff",
+          "oak_staff",
+          "rune_staff",
+          "arcane_staff",
+          "bone_wand",
+          "skull_staff",
+          "crystal_staff",
+          "sage_staff",
+          "archmage_staff",
+          "world_tree_branch"
+        ]
+      }
+    },
+    "archmage": {
+      "name": "Arquimago",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "staff"
+      ],
+      "base_hp": 14,
+      "base_mp": 20,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        2,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 3,
+        "DES": 8,
+        "INT": 14,
+        "SOR": 8,
+        "CAR": 6,
+        "CON": 5,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 20,
+        "DES": 80,
+        "INT": 160,
+        "SOR": 80,
+        "CAR": 65,
+        "CON": 55,
+        "DEF": 45
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "INT": 4,
+        "DES": 1
+      },
+      "promotion_bonus_hp": 2,
+      "promotion_bonus_mp": 6,
+      "spells": {
+        "blaze": {
+          "4": 5
+        },
+        "bolt": {
+          "1": 1,
+          "2": 10,
+          "3": 20
+        }
+      },
+      "weapon_only": {
+        "staff": [
+          "wooden_staff",
+          "oak_staff",
+          "rune_staff",
+          "arcane_staff",
+          "bone_wand",
+          "skull_staff",
+          "crystal_staff",
+          "sage_staff",
+          "archmage_staff",
+          "world_tree_branch"
+        ]
+      }
+    },
+    "priest": {
+      "name": "Clerigo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff",
+        "rod"
+      ],
+      "base_hp": 9,
+      "base_mp": 9,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 3,
+        "DES": 4,
+        "INT": 7,
+        "SOR": 6,
+        "CAR": 7,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 35,
+        "DES": 65,
+        "INT": 115,
+        "SOR": 80,
+        "CAR": 110,
+        "CON": 55,
+        "DEF": 55
+      },
+      "max_level": 40,
+      "promotes_to": "bishop",
+      "promotion_level": 20,
+      "spells": {
+        "heal": {
+          "1": 1,
+          "2": 6,
+          "3": 12,
+          "4": 18
+        },
+        "revive": {
+          "1": 10
+        },
+        "holy": {
+          "1": 3,
+          "2": 9,
+          "3": 15
+        },
+        "protect": {
+          "1": 5,
+          "2": 11,
+          "3": 17
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "bishop": {
+      "name": "Bispo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "staff",
+        "rod"
+      ],
+      "base_hp": 15,
+      "base_mp": 18,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        2,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 7,
+        "INT": 11,
+        "SOR": 9,
+        "CAR": 11,
+        "CON": 7,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 45,
+        "DES": 70,
+        "INT": 135,
+        "SOR": 90,
+        "CAR": 125,
+        "CON": 65,
+        "DEF": 65
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "INT": 3,
+        "CAR": 3,
+        "CON": 1
+      },
+      "promotion_bonus_hp": 3,
+      "promotion_bonus_mp": 5,
+      "spells": {
+        "aura": {
+          "1": 1,
+          "2": 10,
+          "3": 20
+        },
+        "freeze": {
+          "1": 5,
+          "2": 15
+        },
+        "revive": {
+          "1": 1
+        },
+        "holy": {
+          "4": 8
+        },
+        "protect": {
+          "4": 5
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "winged_warrior": {
+      "name": "Guerreiro Alado",
+      "movement": "flying",
+      "base_mov": 6,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "sword",
+        "spear"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 7,
+        "INT": 2,
+        "SOR": 5,
+        "CAR": 3,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 100,
+        "DES": 115,
+        "INT": 10,
+        "SOR": 65,
+        "CAR": 35,
+        "CON": 80,
+        "DEF": 65
+      },
+      "max_level": 40,
+      "promotes_to": "sky_lord",
+      "promotion_level": 20
+    },
+    "sky_lord": {
+      "name": "Senhor dos Ceus",
+      "movement": "flying",
+      "base_mov": 6,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "sword",
+        "spear"
+      ],
+      "base_hp": 17,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 10,
+        "DES": 12,
+        "INT": 3,
+        "SOR": 7,
+        "CAR": 4,
+        "CON": 8,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 115,
+        "DES": 135,
+        "INT": 10,
+        "SOR": 70,
+        "CAR": 35,
+        "CON": 90,
+        "DEF": 70
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 2,
+        "DES": 2,
+        "DEF": 2
+      },
+      "promotion_bonus_hp": 4
+    },
+    "merman": {
+      "name": "Tritao",
+      "movement": "aquatic",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "spear"
+      ],
+      "base_hp": 11,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 6,
+        "INT": 3,
+        "SOR": 5,
+        "CAR": 3,
+        "CON": 7,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 100,
+        "DES": 100,
+        "INT": 20,
+        "SOR": 65,
+        "CAR": 35,
+        "CON": 110,
+        "DEF": 80
+      },
+      "max_level": 40,
+      "promotes_to": "tide_lord",
+      "promotion_level": 20,
+      "affinity": {
+        "terrains": [
+          "shallow_water",
+          "deep_water"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 13,
+        "attack_pct": 15,
+        "mov_pct": 15
+      }
+    },
+    "tide_lord": {
+      "name": "Senhor das Mares",
+      "movement": "aquatic",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "spear",
+        "lance"
+      ],
+      "base_hp": 18,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 10,
+        "DES": 10,
+        "INT": 4,
+        "SOR": 7,
+        "CAR": 4,
+        "CON": 12,
+        "DEF": 9
+      },
+      "growth": {
+        "FOR": 115,
+        "DES": 110,
+        "INT": 20,
+        "SOR": 70,
+        "CAR": 35,
+        "CON": 125,
+        "DEF": 100
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 2,
+        "CON": 3,
+        "DEF": 2
+      },
+      "promotion_bonus_hp": 5,
+      "affinity": {
+        "terrains": [
+          "shallow_water",
+          "deep_water"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 13,
+        "attack_pct": 15,
+        "mov_pct": 15
+      }
+    },
+    "goblin": {
+      "name": "Goblin",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "axe"
+      ],
+      "base_hp": 9,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 4,
+        "INT": 1,
+        "SOR": 3,
+        "CAR": 1,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 90,
+        "DES": 65,
+        "INT": 0,
+        "SOR": 35,
+        "CAR": 0,
+        "CON": 80,
+        "DEF": 70
+      },
+      "max_level": 40
+    },
+    "dire_wolf": {
+      "name": "Lobo",
+      "movement": "cavalry",
+      "base_mov": 6,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 9,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 7,
+        "INT": 1,
+        "SOR": 4,
+        "CAR": 1,
+        "CON": 5,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 80,
+        "DES": 110,
+        "INT": 0,
+        "SOR": 45,
+        "CAR": 0,
+        "CON": 80,
+        "DEF": 55
+      },
+      "max_level": 40
+    },
+    "giant_bat": {
+      "name": "Morcego Gigante",
+      "movement": "flying",
+      "base_mov": 6,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 7,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        1
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 4,
+        "DES": 8,
+        "INT": 1,
+        "SOR": 5,
+        "CAR": 1,
+        "CON": 3,
+        "DEF": 2
+      },
+      "growth": {
+        "FOR": 65,
+        "DES": 115,
+        "INT": 0,
+        "SOR": 55,
+        "CAR": 0,
+        "CON": 55,
+        "DEF": 35
+      },
+      "max_level": 40
+    },
+    "rogue": {
+      "name": "Ladino",
+      "movement": "infantry",
+      "base_mov": 6,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "dagger",
+        "crossbow",
+        "bow",
+        "sword"
+      ],
+      "base_hp": 10,
+      "base_mp": 3,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 9,
+        "INT": 3,
+        "SOR": 8,
+        "CAR": 4,
+        "CON": 4,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 85,
+        "DES": 150,
+        "INT": 15,
+        "SOR": 120,
+        "CAR": 40,
+        "CON": 65,
+        "DEF": 55
+      },
+      "max_level": 40,
+      "promotes_to": "assassin",
+      "promotion_level": 20,
+      "weapon_only": {
+        "bow": [
+          "short_bow",
+          "hunting_bow",
+          "recurve_bow",
+          "elven_shortbow",
+          "wind_shortbow"
+        ],
+        "sword": [
+          "short_sword",
+          "saber",
+          "steel_saber",
+          "shadow_saber"
+        ]
+      },
+      "affinity": {
+        "terrains": [
+          "forest",
+          "dense_forest"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 10,
+        "mov_pct": 30
+      },
+      "offhand_weapons": [
+        "dagger",
+        "sword"
+      ],
+      "spells": {
+        "smoke_bomb": {
+          "1": 4,
+          "2": 12
+        },
+        "backstab": {
+          "1": 8,
+          "2": 16
+        },
+        "swift_slash": {
+          "1": 12
+        },
+        "focused_shot": {
+          "1": 14
+        }
+      }
+    },
+    "assassin": {
+      "name": "Assassino",
+      "movement": "infantry",
+      "base_mov": 6,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "dagger",
+        "crossbow",
+        "bow",
+        "sword"
+      ],
+      "base_hp": 15,
+      "base_mp": 5,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 14,
+        "INT": 4,
+        "SOR": 12,
+        "CAR": 5,
+        "CON": 7,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 105,
+        "DES": 165,
+        "INT": 15,
+        "SOR": 130,
+        "CAR": 40,
+        "CON": 75,
+        "DEF": 60
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "DES": 3,
+        "SOR": 3,
+        "FOR": 1
+      },
+      "promotion_bonus_hp": 3,
+      "weapon_only": {
+        "bow": [
+          "short_bow",
+          "hunting_bow",
+          "recurve_bow",
+          "elven_shortbow",
+          "wind_shortbow"
+        ],
+        "sword": [
+          "short_sword",
+          "saber",
+          "steel_saber",
+          "shadow_saber"
+        ]
+      },
+      "affinity": {
+        "terrains": [
+          "forest",
+          "dense_forest"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 10,
+        "mov_pct": 30
+      },
+      "offhand_weapons": [
+        "dagger",
+        "sword"
+      ],
+      "spells": {
+        "smoke_bomb": {
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "backstab": {
+          "1": 1,
+          "2": 1
+        },
+        "swift_slash": {
+          "1": 1,
+          "2": 10
+        },
+        "focused_shot": {
+          "1": 1,
+          "2": 10
+        }
+      },
+      "promotion_bonus_mp": 3
+    },
+    "bard": {
+      "name": "Bardo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "bow"
+      ],
+      "weapon_only": {
+        "bow": [
+          "short_bow",
+          "hunting_bow",
+          "recurve_bow",
+          "elven_shortbow",
+          "wind_shortbow"
+        ]
+      },
+      "offhand_weapons": [
+        "dagger"
+      ],
+      "one_handed": [
+        "bow"
+      ],
+      "base_hp": 10,
+      "base_mp": 6,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 7,
+        "INT": 5,
+        "SOR": 6,
+        "CAR": 8,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 80,
+        "DES": 115,
+        "INT": 70,
+        "SOR": 85,
+        "CAR": 120,
+        "CON": 65,
+        "DEF": 60
+      },
+      "max_level": 40,
+      "promotes_to": "troubadour",
+      "promotion_level": 20,
+      "spells": {
+        "song": {
+          "1": 1,
+          "2": 12
+        },
+        "bleeding_shot": {
+          "1": 10
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 2
+      },
+      "song_aura": {
+        "radius": 3,
+        "def_pct": 10,
+        "agi_pct": 10
+      }
+    },
+    "troubadour": {
+      "name": "Trovador",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "bow"
+      ],
+      "weapon_only": {
+        "bow": [
+          "short_bow",
+          "hunting_bow",
+          "recurve_bow",
+          "elven_shortbow",
+          "wind_shortbow"
+        ]
+      },
+      "offhand_weapons": [
+        "dagger"
+      ],
+      "one_handed": [
+        "bow"
+      ],
+      "base_hp": 16,
+      "base_mp": 12,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        1,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 8,
+        "DES": 11,
+        "INT": 8,
+        "SOR": 9,
+        "CAR": 12,
+        "CON": 8,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 95,
+        "DES": 130,
+        "INT": 85,
+        "SOR": 95,
+        "CAR": 135,
+        "CON": 75,
+        "DEF": 70
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "DES": 2,
+        "CAR": 3,
+        "CON": 1
+      },
+      "promotion_bonus_hp": 4,
+      "promotion_bonus_mp": 3,
+      "spells": {
+        "song": {
+          "3": 5
+        },
+        "bleeding_shot": {
+          "1": 1,
+          "2": 8
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 3
+      },
+      "song_aura": {
+        "radius": 3,
+        "def_pct": 15,
+        "agi_pct": 15
+      }
+    },
+    "necromancer": {
+      "name": "Necromante",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "dagger"
+      ],
+      "base_hp": 9,
+      "base_mp": 8,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 4,
+        "DES": 7,
+        "INT": 8,
+        "SOR": 5,
+        "CAR": 2,
+        "CON": 4,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 70,
+        "DES": 110,
+        "INT": 140,
+        "SOR": 80,
+        "CAR": 30,
+        "CON": 65,
+        "DEF": 55
+      },
+      "max_level": 40,
+      "promotes_to": "lich",
+      "promotion_level": 20,
+      "spells": {
+        "drain": {
+          "1": 1,
+          "2": 9,
+          "3": 17
+        },
+        "blaze": {
+          "1": 5
+        },
+        "bone_pact": {
+          "1": 12
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "mud",
+          "swamp_water",
+          "bog",
+          "dead_forest",
+          "mound",
+          "ash",
+          "scorched_forest",
+          "volcanic_rock",
+          "lava"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 8,
+        "attack_pct": 0,
+        "mov_pct": 0,
+        "magic_pct": 15
+      },
+      "offhand_weapons": [
+        "dagger",
+        "staff"
+      ],
+      "low_hp_crit": {
+        "below_pct": 20,
+        "min_bonus": 30,
+        "max_bonus": 50
+      },
+      "bleed_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "lich": {
+      "name": "Lich",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "dagger"
+      ],
+      "base_hp": 14,
+      "base_mp": 14,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        1,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 7,
+        "DES": 11,
+        "INT": 13,
+        "SOR": 8,
+        "CAR": 3,
+        "CON": 7,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 85,
+        "DES": 125,
+        "INT": 160,
+        "SOR": 90,
+        "CAR": 30,
+        "CON": 75,
+        "DEF": 60
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "INT": 3,
+        "DES": 2,
+        "SOR": 2
+      },
+      "promotion_bonus_hp": 3,
+      "promotion_bonus_mp": 4,
+      "spells": {
+        "drain": {
+          "1": 1,
+          "2": 1,
+          "3": 1
+        },
+        "blaze": {
+          "1": 1,
+          "2": 4
+        },
+        "bolt": {
+          "1": 10
+        },
+        "bone_pact": {
+          "1": 1,
+          "2": 6
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "mud",
+          "swamp_water",
+          "bog",
+          "dead_forest",
+          "mound",
+          "ash",
+          "scorched_forest",
+          "volcanic_rock",
+          "lava"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 8,
+        "attack_pct": 0,
+        "mov_pct": 0,
+        "magic_pct": 15
+      },
+      "offhand_weapons": [
+        "dagger",
+        "staff"
+      ],
+      "low_hp_crit": {
+        "below_pct": 20,
+        "min_bonus": 30,
+        "max_bonus": 50
+      },
+      "bleed_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "goblin_king": {
+      "name": "Rei Goblin",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "sword",
+        "axe",
+        "dagger"
+      ],
+      "base_hp": 20,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 12,
+        "DES": 9,
+        "INT": 3,
+        "SOR": 6,
+        "CAR": 4,
+        "CON": 12,
+        "DEF": 10
+      },
+      "growth": {
+        "FOR": 155,
+        "DES": 100,
+        "INT": 10,
+        "SOR": 65,
+        "CAR": 35,
+        "CON": 125,
+        "DEF": 115
+      },
+      "max_level": 99
+    },
+    "kobold": {
+      "name": "Kobold",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "bow"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 8,
+        "INT": 2,
+        "SOR": 6,
+        "CAR": 3,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 90,
+        "DES": 105,
+        "INT": 10,
+        "SOR": 80,
+        "CAR": 35,
+        "CON": 70,
+        "DEF": 65
+      },
+      "max_level": 40
+    },
+    "goblin_shaman": {
+      "name": "Xama Goblin",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff",
+        "dagger"
+      ],
+      "base_hp": 8,
+      "base_mp": 10,
+      "hp_growth": [
+        1,
+        1
+      ],
+      "mp_growth": [
+        1,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 2,
+        "DES": 5,
+        "INT": 9,
+        "SOR": 5,
+        "CAR": 4,
+        "CON": 3,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 20,
+        "DES": 70,
+        "INT": 145,
+        "SOR": 70,
+        "CAR": 55,
+        "CON": 45,
+        "DEF": 35
+      },
+      "max_level": 40,
+      "spells": {
+        "blaze": {
+          "1": 1,
+          "2": 8
+        },
+        "heal": {
+          "1": 1,
+          "2": 6
+        }
+      }
+    },
+    "turtle_priest": {
+      "name": "Clerigo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff",
+        "rod"
+      ],
+      "base_hp": 9,
+      "base_mp": 9,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 3,
+        "DES": 4,
+        "INT": 7,
+        "SOR": 6,
+        "CAR": 7,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 35,
+        "DES": 65,
+        "INT": 115,
+        "SOR": 80,
+        "CAR": 110,
+        "CON": 55,
+        "DEF": 55
+      },
+      "max_level": 40,
+      "promotes_to": "turtle_bishop",
+      "promotion_level": 20,
+      "spells": {
+        "heal": {
+          "1": 1,
+          "2": 6,
+          "3": 12,
+          "4": 18
+        },
+        "revive": {
+          "1": 10
+        },
+        "holy": {
+          "1": 3,
+          "2": 9,
+          "3": 15
+        },
+        "protect": {
+          "1": 5,
+          "2": 11,
+          "3": 17
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "turtle_bishop": {
+      "name": "Bispo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "staff",
+        "rod"
+      ],
+      "base_hp": 15,
+      "base_mp": 18,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        2,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 7,
+        "INT": 11,
+        "SOR": 9,
+        "CAR": 11,
+        "CON": 7,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 45,
+        "DES": 70,
+        "INT": 135,
+        "SOR": 90,
+        "CAR": 125,
+        "CON": 65,
+        "DEF": 65
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "INT": 3,
+        "CAR": 3,
+        "CON": 1
+      },
+      "promotion_bonus_hp": 3,
+      "promotion_bonus_mp": 5,
+      "spells": {
+        "aura": {
+          "1": 1,
+          "2": 10,
+          "3": 20
+        },
+        "freeze": {
+          "1": 5,
+          "2": 15
+        },
+        "revive": {
+          "1": 1
+        },
+        "holy": {
+          "4": 8
+        },
+        "protect": {
+          "4": 5
+        }
+      },
+      "heal_aura": {
+        "radius": 2,
+        "hp": 2
+      }
+    },
+    "bandit": {
+      "name": "Bandido",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "sword",
+        "dagger"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 7,
+        "DES": 7,
+        "INT": 2,
+        "SOR": 4,
+        "CAR": 2,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 120,
+        "DES": 100,
+        "INT": 10,
+        "SOR": 50,
+        "CAR": 20,
+        "CON": 90,
+        "DEF": 80
+      },
+      "max_level": 40
+    },
+    "orc": {
+      "name": "Orc",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "axe"
+      ],
+      "base_hp": 14,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 4,
+        "INT": 1,
+        "SOR": 3,
+        "CAR": 3,
+        "CON": 8,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 150,
+        "DES": 60,
+        "INT": 5,
+        "SOR": 40,
+        "CAR": 20,
+        "CON": 120,
+        "DEF": 100
+      },
+      "max_level": 40
+    },
+    "orc_warlord": {
+      "name": "Senhor da Guerra Orc",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "axe",
+        "sword"
+      ],
+      "base_hp": 26,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 12,
+        "DES": 6,
+        "INT": 2,
+        "SOR": 5,
+        "CAR": 8,
+        "CON": 10,
+        "DEF": 9
+      },
+      "growth": {
+        "FOR": 160,
+        "DES": 70,
+        "INT": 5,
+        "SOR": 50,
+        "CAR": 40,
+        "CON": 130,
+        "DEF": 110
+      },
+      "max_level": 99
+    },
+    "monk": {
+      "name": "Monge",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "fist"
+      ],
+      "base_hp": 11,
+      "base_mp": 5,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 7,
+        "DES": 8,
+        "INT": 4,
+        "SOR": 5,
+        "CAR": 4,
+        "CON": 6,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 115,
+        "DES": 120,
+        "INT": 45,
+        "SOR": 75,
+        "CAR": 40,
+        "CON": 95,
+        "DEF": 75
+      },
+      "max_level": 40,
+      "promotes_to": "dragon_master",
+      "promotion_level": 20,
+      "spells": {
+        "seiken": {
+          "1": 1,
+          "2": 9,
+          "3": 17
+        },
+        "ibuki": {
+          "1": 3,
+          "2": 13
+        },
+        "mawashi_geri": {
+          "1": 6,
+          "2": 15
+        },
+        "kiai": {
+          "1": 11,
+          "2": 19
+        },
+        "solid_mind": {
+          "1": 5
+        },
+        "shadow": {
+          "1": 8
+        }
+      }
+    },
+    "dragon_master": {
+      "name": "Mestre Dragao",
+      "movement": "infantry",
+      "base_mov": 6,
+      "mov_bonus_cap": 3,
+      "weapon_types": [
+        "fist"
+      ],
+      "base_hp": 16,
+      "base_mp": 9,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        1,
+        2
+      ],
+      "base_attributes": {
+        "FOR": 11,
+        "DES": 12,
+        "INT": 6,
+        "SOR": 8,
+        "CAR": 5,
+        "CON": 9,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 130,
+        "DES": 135,
+        "INT": 55,
+        "SOR": 85,
+        "CAR": 40,
+        "CON": 105,
+        "DEF": 85
+      },
+      "max_level": 99,
+      "promotion_bonus": {
+        "FOR": 2,
+        "DES": 2,
+        "CON": 1
+      },
+      "promotion_bonus_hp": 3,
+      "promotion_bonus_mp": 3,
+      "spells": {
+        "seiken": {
+          "1": 1,
+          "2": 1,
+          "3": 4
+        },
+        "ibuki": {
+          "1": 1,
+          "2": 6
+        },
+        "mawashi_geri": {
+          "1": 1,
+          "2": 3
+        },
+        "kiai": {
+          "1": 1,
+          "2": 8
+        },
+        "solid_mind": {
+          "1": 1
+        },
+        "shadow": {
+          "1": 1
+        }
+      }
+    },
+    "giant_spider": {
+      "name": "Aranha Gigante",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 8,
+        "INT": 1,
+        "SOR": 5,
+        "CAR": 1,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 95,
+        "DES": 115,
+        "INT": 0,
+        "SOR": 55,
+        "CAR": 0,
+        "CON": 80,
+        "DEF": 65
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "forest",
+          "forest_floor",
+          "dense_forest"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 10,
+        "mov_pct": 30
+      }
+    },
+    "treant": {
+      "name": "Treant",
+      "movement": "infantry",
+      "base_mov": 3,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 18,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 3,
+        "INT": 2,
+        "SOR": 3,
+        "CAR": 1,
+        "CON": 10,
+        "DEF": 9
+      },
+      "growth": {
+        "FOR": 120,
+        "DES": 40,
+        "INT": 5,
+        "SOR": 35,
+        "CAR": 0,
+        "CON": 130,
+        "DEF": 120
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "forest",
+          "forest_floor",
+          "dense_forest"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 10,
+        "attack_pct": 0,
+        "mov_pct": 0
+      }
+    },
+    "elf_archer": {
+      "name": "Elfo Renegado",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "bow"
+      ],
+      "base_hp": 10,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 10,
+        "INT": 3,
+        "SOR": 7,
+        "CAR": 3,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 95,
+        "DES": 140,
+        "INT": 15,
+        "SOR": 85,
+        "CAR": 30,
+        "CON": 70,
+        "DEF": 65
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "forest",
+          "forest_floor",
+          "dense_forest"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 10,
+        "mov_pct": 40
+      }
+    },
+    "bear": {
+      "name": "Urso",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 16,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 10,
+        "DES": 5,
+        "INT": 1,
+        "SOR": 4,
+        "CAR": 1,
+        "CON": 9,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 140,
+        "DES": 70,
+        "INT": 0,
+        "SOR": 45,
+        "CAR": 0,
+        "CON": 120,
+        "DEF": 90
+      },
+      "max_level": 40
+    },
+    "corrupted_druid": {
+      "name": "Druida Corrompido",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff"
+      ],
+      "base_hp": 24,
+      "base_mp": 22,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        2,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 6,
+        "INT": 12,
+        "SOR": 6,
+        "CAR": 9,
+        "CON": 9,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 60,
+        "DES": 80,
+        "INT": 160,
+        "SOR": 60,
+        "CAR": 50,
+        "CON": 110,
+        "DEF": 90
+      },
+      "max_level": 99,
+      "spells": {
+        "thorns": {
+          "1": 1,
+          "2": 12
+        },
+        "drain": {
+          "1": 1
+        },
+        "heal": {
+          "1": 1,
+          "2": 10
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "forest",
+          "forest_floor",
+          "dense_forest"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 8,
+        "attack_pct": 15,
+        "mov_pct": 0
+      }
+    },
+    "zombie": {
+      "name": "Zumbi",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 16,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 3,
+        "INT": 1,
+        "SOR": 2,
+        "CAR": 1,
+        "CON": 10,
+        "DEF": 6
+      },
+      "growth": {
+        "FOR": 120,
+        "DES": 40,
+        "INT": 0,
+        "SOR": 30,
+        "CAR": 0,
+        "CON": 130,
+        "DEF": 90
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "mud",
+          "swamp_water",
+          "bog",
+          "dead_forest",
+          "mound"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 8,
+        "attack_pct": 0,
+        "mov_pct": 0
+      }
+    },
+    "giant_frog": {
+      "name": "Sapo Gigante",
+      "movement": "aquatic",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 11,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 8,
+        "INT": 1,
+        "SOR": 5,
+        "CAR": 1,
+        "CON": 6,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 95,
+        "DES": 115,
+        "INT": 0,
+        "SOR": 55,
+        "CAR": 0,
+        "CON": 90,
+        "DEF": 65
+      },
+      "max_level": 40
+    },
+    "bog_lizard": {
+      "name": "Lagarto do Brejo",
+      "movement": "aquatic",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 14,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 9,
+        "DES": 6,
+        "INT": 2,
+        "SOR": 4,
+        "CAR": 2,
+        "CON": 8,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 130,
+        "DES": 80,
+        "INT": 5,
+        "SOR": 45,
+        "CAR": 10,
+        "CON": 110,
+        "DEF": 95
+      },
+      "max_level": 40
+    },
+    "swamp_witch": {
+      "name": "Bruxa do Pantano",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff"
+      ],
+      "base_hp": 10,
+      "base_mp": 14,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 3,
+        "DES": 5,
+        "INT": 11,
+        "SOR": 6,
+        "CAR": 5,
+        "CON": 4,
+        "DEF": 3
+      },
+      "growth": {
+        "FOR": 25,
+        "DES": 70,
+        "INT": 150,
+        "SOR": 70,
+        "CAR": 45,
+        "CON": 55,
+        "DEF": 40
+      },
+      "max_level": 40,
+      "spells": {
+        "miasma": {
+          "1": 1,
+          "2": 14
+        },
+        "freeze": {
+          "1": 1
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "mud",
+          "swamp_water",
+          "bog",
+          "dead_forest",
+          "mound"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 0,
+        "attack_pct": 0,
+        "mov_pct": 0,
+        "magic_pct": 10
+      }
+    },
+    "bog_necromancer": {
+      "name": "Necromante do Pantano",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "staff"
+      ],
+      "base_hp": 26,
+      "base_mp": 26,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        2,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 7,
+        "INT": 14,
+        "SOR": 7,
+        "CAR": 10,
+        "CON": 10,
+        "DEF": 8
+      },
+      "growth": {
+        "FOR": 60,
+        "DES": 80,
+        "INT": 170,
+        "SOR": 60,
+        "CAR": 50,
+        "CON": 110,
+        "DEF": 90
+      },
+      "max_level": 99,
+      "spells": {
+        "miasma": {
+          "1": 1,
+          "2": 14
+        },
+        "drain": {
+          "1": 1,
+          "2": 12
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "mud",
+          "swamp_water",
+          "bog",
+          "dead_forest",
+          "mound"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 8,
+        "attack_pct": 0,
+        "mov_pct": 0,
+        "magic_pct": 15
+      }
+    },
+    "desert_scorpion": {
+      "name": "Escorpiao Gigante",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 13,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 8,
+        "DES": 8,
+        "INT": 1,
+        "SOR": 5,
+        "CAR": 1,
+        "CON": 7,
+        "DEF": 8
+      },
+      "growth": {
+        "FOR": 115,
+        "DES": 105,
+        "INT": 0,
+        "SOR": 55,
+        "CAR": 0,
+        "CON": 95,
+        "DEF": 105
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "sand",
+          "dune",
+          "quicksand"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 10,
+        "mov_pct": 30
+      }
+    },
+    "mummy": {
+      "name": "Mumia",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 18,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 10,
+        "DES": 4,
+        "INT": 2,
+        "SOR": 3,
+        "CAR": 1,
+        "CON": 11,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 130,
+        "DES": 50,
+        "INT": 5,
+        "SOR": 35,
+        "CAR": 0,
+        "CON": 135,
+        "DEF": 95
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "ruins"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 10,
+        "attack_pct": 0,
+        "mov_pct": 0
+      }
+    },
+    "nomad_raider": {
+      "name": "Saqueador Nomade",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "crossbow",
+        "dagger"
+      ],
+      "base_hp": 11,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 7,
+        "DES": 9,
+        "INT": 3,
+        "SOR": 7,
+        "CAR": 4,
+        "CON": 5,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 105,
+        "DES": 125,
+        "INT": 15,
+        "SOR": 75,
+        "CAR": 30,
+        "CON": 80,
+        "DEF": 70
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "sand",
+          "dune",
+          "quicksand"
+        ],
+        "radius": 0,
+        "hp_regen_pct": 0,
+        "attack_pct": 0,
+        "mov_pct": 30
+      }
+    },
+    "sand_djinn": {
+      "name": "Genio de Areia",
+      "movement": "flying",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 12,
+      "base_mp": 16,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 5,
+        "DES": 7,
+        "INT": 10,
+        "SOR": 6,
+        "CAR": 5,
+        "CON": 6,
+        "DEF": 5
+      },
+      "growth": {
+        "FOR": 50,
+        "DES": 85,
+        "INT": 120,
+        "SOR": 60,
+        "CAR": 40,
+        "CON": 75,
+        "DEF": 60
+      },
+      "max_level": 40,
+      "spells": {
+        "sandstorm": {
+          "1": 1,
+          "2": 18
+        },
+        "bolt": {
+          "1": 1
+        }
+      }
+    },
+    "skeletal_pharaoh": {
+      "name": "Farao Esqueletico",
+      "movement": "infantry",
+      "base_mov": 4,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "rod"
+      ],
+      "base_hp": 30,
+      "base_mp": 28,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        2,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 10,
+        "DES": 8,
+        "INT": 12,
+        "SOR": 8,
+        "CAR": 12,
+        "CON": 11,
+        "DEF": 10
+      },
+      "growth": {
+        "FOR": 100,
+        "DES": 80,
+        "INT": 125,
+        "SOR": 60,
+        "CAR": 60,
+        "CON": 120,
+        "DEF": 110
+      },
+      "max_level": 99,
+      "spells": {
+        "sandstorm": {
+          "1": 1,
+          "2": 12
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "ruins"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 8,
+        "attack_pct": 10,
+        "mov_pct": 0,
+        "magic_pct": 10
+      }
+    },
+    "fire_salamander": {
+      "name": "Salamandra de Fogo",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 2,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 13,
+      "base_mp": 0,
+      "hp_growth": [
+        1,
+        3
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 8,
+        "DES": 8,
+        "INT": 2,
+        "SOR": 5,
+        "CAR": 1,
+        "CON": 7,
+        "DEF": 7
+      },
+      "growth": {
+        "FOR": 115,
+        "DES": 105,
+        "INT": 5,
+        "SOR": 55,
+        "CAR": 0,
+        "CON": 95,
+        "DEF": 90
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "lava"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 0,
+        "attack_pct": 15,
+        "mov_pct": 20
+      }
+    },
+    "lava_golem": {
+      "name": "Golem de Lava",
+      "movement": "infantry",
+      "base_mov": 3,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 20,
+      "base_mp": 0,
+      "hp_growth": [
+        2,
+        4
+      ],
+      "mp_growth": [
+        0,
+        0
+      ],
+      "base_attributes": {
+        "FOR": 11,
+        "DES": 3,
+        "INT": 1,
+        "SOR": 3,
+        "CAR": 1,
+        "CON": 12,
+        "DEF": 11
+      },
+      "growth": {
+        "FOR": 135,
+        "DES": 40,
+        "INT": 0,
+        "SOR": 30,
+        "CAR": 0,
+        "CON": 140,
+        "DEF": 130
+      },
+      "max_level": 40,
+      "affinity": {
+        "terrains": [
+          "lava"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 10,
+        "attack_pct": 0,
+        "mov_pct": 0
+      }
+    },
+    "fire_cultist": {
+      "name": "Cultista",
+      "movement": "infantry",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "dagger",
+        "staff"
+      ],
+      "base_hp": 10,
+      "base_mp": 14,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 4,
+        "DES": 6,
+        "INT": 11,
+        "SOR": 6,
+        "CAR": 6,
+        "CON": 5,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 40,
+        "DES": 75,
+        "INT": 135,
+        "SOR": 65,
+        "CAR": 45,
+        "CON": 65,
+        "DEF": 50
+      },
+      "max_level": 40,
+      "spells": {
+        "blaze": {
+          "1": 1,
+          "2": 8,
+          "3": 16
+        }
+      }
+    },
+    "imp": {
+      "name": "Diabrete",
+      "movement": "flying",
+      "base_mov": 6,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 9,
+      "base_mp": 8,
+      "hp_growth": [
+        1,
+        2
+      ],
+      "mp_growth": [
+        1,
+        1
+      ],
+      "base_attributes": {
+        "FOR": 6,
+        "DES": 9,
+        "INT": 6,
+        "SOR": 7,
+        "CAR": 2,
+        "CON": 4,
+        "DEF": 4
+      },
+      "growth": {
+        "FOR": 90,
+        "DES": 120,
+        "INT": 60,
+        "SOR": 70,
+        "CAR": 10,
+        "CON": 60,
+        "DEF": 55
+      },
+      "max_level": 40,
+      "spells": {
+        "blaze": {
+          "1": 1
+        }
+      }
+    },
+    "red_dragon": {
+      "name": "Dragao Vermelho",
+      "movement": "flying",
+      "base_mov": 5,
+      "mov_bonus_cap": 1,
+      "weapon_types": [
+        "natural"
+      ],
+      "base_hp": 40,
+      "base_mp": 30,
+      "hp_growth": [
+        3,
+        5
+      ],
+      "mp_growth": [
+        2,
+        3
+      ],
+      "base_attributes": {
+        "FOR": 14,
+        "DES": 8,
+        "INT": 12,
+        "SOR": 8,
+        "CAR": 14,
+        "CON": 14,
+        "DEF": 13
+      },
+      "growth": {
+        "FOR": 140,
+        "DES": 80,
+        "INT": 120,
+        "SOR": 60,
+        "CAR": 60,
+        "CON": 140,
+        "DEF": 120
+      },
+      "max_level": 99,
+      "spells": {
+        "dragon_fire": {
+          "1": 1
+        }
+      },
+      "affinity": {
+        "terrains": [
+          "lava"
+        ],
+        "radius": 1,
+        "hp_regen_pct": 5,
+        "attack_pct": 10,
+        "mov_pct": 0,
+        "magic_pct": 10
+      }
+    }
+  }
+}

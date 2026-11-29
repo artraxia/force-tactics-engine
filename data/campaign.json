@@ -1,0 +1,7 @@
+{
+  "name": "Force Tactics - Demo",
+  "first_battle": "battle_01",
+  "start_gold": 200,
+  "enemy_stat_pct": 5,
+  "_doc": "enemy_stat_pct: reforco geral dos inimigos (% em todos os atributos e no HP), aplicado em toda batalha (fixas, encontros e Novo Jogo+)."
+}
