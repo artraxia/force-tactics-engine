@@ -235,6 +235,7 @@ class Spell:
     crit_chance: int = 0           # chance (%) de critico por golpe (sem o critico garantido de crit_pct)
     hits: int = 1                  # golpes por uso (Golpe Duplo: 2), cada um com o proprio sorteio de critico
     stun_on_crit: bool = False     # so atordoa se sair critico
+    split: bool = False            # golpe em area: forca total em 1 alvo, dividida entre os alvos quando pega varios
     range_bonus: int = 0           # casas a mais no alcance da arma (weapon_range)
     shield: bool = False           # so com escudo equipado (Escudo Refletor da cavalaria)
     extra_buffs: tuple[tuple[str, int], ...] = ()   # buffs aplicados junto (pode ser negativo: Furia Berserker)
@@ -335,7 +336,7 @@ class GameCatalog:
                     stun=sp.get("stun", 0), dmg_pct=sp.get("dmg_pct", 100),
                     bleed_pct=sp.get("bleed_pct", 0), bleed_turns=sp.get("bleed_turns", 0), puppet=sp.get("puppet", 0),
                     terrain=tuple(sp.get("terrain", [])), crit_chance=sp.get("crit_chance", 0), hits=sp.get("hits", 1),
-                    stun_on_crit=sp.get("stun_on_crit", False), shield=sp.get("shield", False), range_bonus=sp.get("range_bonus", 0),
+                    stun_on_crit=sp.get("stun_on_crit", False), split=sp.get("split", False), shield=sp.get("shield", False), range_bonus=sp.get("range_bonus", 0),
                     extra_buffs=tuple((b["stat"], b["pct"]) for b in sp.get("extra_buffs", [])),
                     levels=tuple(
                         SpellLevel(level=i + 1, mp=lv["mp"], power=lv["power"],

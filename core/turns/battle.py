@@ -82,6 +82,24 @@ class Battle:
                 self.events.append(("puppet_explode", u, explode(u, self.units)))
             if not u.is_alive and u not in self.fallen:
                 self.fallen[u] = self.round
+                self._orphan_kill(u)
+            if u.is_alive and u.kill_credited:           # voltou a vida: a proxima queda conta de novo
+                u.kill_credited = False
+                u.damage_by.clear()
+
+    def _orphan_kill(self, unit: BattleUnit) -> None:
+        """Queda sem golpe final (marionete que desaba, terreno): o bonus de abate vai para quem causou dano."""
+        from core.combat import experience
+        from core.combat.resolver import ActionOutcome, _award_xp
+        if unit.kill_credited or not unit.damage_by:
+            return
+        with experience.scaled(self.xp_scale):
+            outcome = ActionOutcome()
+            outcome.xp = experience.kill_xp(unit)
+            if not outcome.xp:
+                return
+            _award_xp(outcome, self.rng, ("ally",))
+        self.events.append(("kill_xp", unit, outcome))
 
     def rounds_left(self, unit: BattleUnit) -> int:
         """Rodadas que restam para ressuscitar o caido (0 = perdido nesta batalha)."""
@@ -126,7 +144,7 @@ class Battle:
         outcome = SpellOutcome(spell_name=spell.name, spell_id=spell_id, style=spell.style, spell_level=level,
                                kind="revive", mp_spent=cost)
         outcome.effects.append(SpellEffect(target, hp, hp, False))
-        outcome.xp = {caster: experience.heal_xp(hp) + 10}
+        outcome.xp = {caster: experience.revive_xp(hp, target.character.stats.max_hp)}
         _award_xp(outcome, self.rng, ("ally",))
         return outcome
 
@@ -187,6 +205,9 @@ class Battle:
             "fallen": {str(index[u]): r for u, r in self.fallen.items()},
             "buffs": {str(index[u]): [dict(b) for b in u.buffs] for u in self.units if u.buffs},
             "sp": {str(index[u]): u.sp for u in self.units if u.sp},
+            "damage_by": {str(index[u]): {str(index[a]): d for a, d in u.damage_by.items() if a in index}
+                          for u in self.units if u.damage_by},
+            "kill_credited": [index[u] for u in self.units if u.kill_credited],
             "sync_used": sorted(self.sync_used),
         }
 
@@ -203,6 +224,12 @@ class Battle:
             u.sp = 0
         for i, sp in data.get("sp", {}).items():
             self.units[int(i)].sp = sp
+        for u in self.units:
+            u.damage_by, u.kill_credited = {}, False
+        for i, led in data.get("damage_by", {}).items():
+            self.units[int(i)].damage_by = {self.units[int(a)]: d for a, d in led.items()}
+        for i in data.get("kill_credited", []):
+            self.units[int(i)].kill_credited = True
 
     def _advance(self) -> TurnStart:
         new_round = False

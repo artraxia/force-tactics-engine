@@ -4,7 +4,7 @@
 
 Turn-based tactical RPG engine inspired by classic 16-bit strategy RPGs, written from scratch in **Python** with
 **pygame-ce** for rendering, **Tiled** maps loaded through **pytmx** and optional **OpenGL** lighting (moderngl).
-The game rules live in a pure-Python `core/` package (no pygame dependency) covered by **270+ pytest tests**;
+The game rules live in a pure-Python `core/` package (no pygame dependency) covered by **280+ pytest tests**;
 `presentation/` only draws and reads input.
 
 This repository is the **engine plus a playable demo: Chapter 1 (10 battles, 3 towns, the Grash boss fight)**.
@@ -34,6 +34,8 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **Técnicas de arma e estados**: crítico garantido, furtividade, atordoamento (chefes limitados a 1 turno), sangramento e a marionete do Pacto dos Ossos (`core/combat/techniques.py`, `core/combat/puppet.py`).
 - **SP (pontos de técnica)** para as classes de combate (`core/combat/skill_points.py`): começam a batalha com 5, enchem com 30% do dano de cada acerto (mais no crítico) e pagam técnicas como Golpe Duplo, Foco Total, Investida, Escudo Refletor, Mergulho Mortal, Jato d'Água e Fúria do Norte.
 - **Combate aéreo** (`core/combat/flight.py`): quem voa é mais difícil de acertar do chão (−15), arcos e bestas acertam melhor (+10); chefes voadores só ganham o bônus depois de levantar voo.
+- **XP compartilhada** (`core/combat/experience.py`): o bônus de abate é repartido entre todos que causaram dano (25% para o golpe final, 75% pela proporção do dano); curas e ressurreição rendem XP proporcional ao HP recuperado.
+- **Tela lateral com vários alvos**: técnicas e magias de área visitam cada alvo atingido, com um corte de velocidade entre eles.
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -76,7 +78,13 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   contra-ataque), até o máximo (base da classe + nível). Técnicas: Golpe Duplo e Foco Total (Aldo), Investida e Escudo Refletor (cavalaria, com escudo), Mergulho
   Mortal (Caio), Jato d'Água e Escudo d'Água (Dora, só na água), Tiro Focado (Rica), Fúria Berserker e Fúria do
   Norte (Borg). A Liliana ganhou a Dança do Bardo (MP).
-- Ataques e magias de dano abrem a **tela de batalha lateral** (**Z** pula, **A** liga/desliga).
+- Ataques e magias de dano abrem a **tela de batalha lateral** (**Z** pula, **A** liga/desliga). Técnicas e magias
+  de área mostram cada alvo atingido, com um corte de velocidade entre eles.
+- **XP**: cada golpe rende XP pelo dano causado. O bônus de abate é repartido: 25% para quem dá o golpe final e 75%
+  entre todos que causaram dano ao inimigo, pela proporção do dano (queda por marionete ou terreno: 100% pelo dano).
+  Curas rendem 5 + 30 × (HP curado ÷ HP máximo do aliado); ressuscitar rende 30 + a mesma parte.
+- **Denis**: Mawashi Geri e Kiai do Dragão 2 são golpes em área com força total em um alvo, dividida entre os
+  alvos quando pegam vários.
 - **C** ficha da unidade · **F5** salva a batalha (início do turno de um aliado) · **F9** carrega.
 - **M** liga/desliga a música. Trilha original em `assets/music/`: versão **16 bits** com sabor medieval-celta
   (síntese FM estilo Mega Drive — rabeca, flauta, harpa, gaita de foles, bodhrán; `python tools/music16.py`)

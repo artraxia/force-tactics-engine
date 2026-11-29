@@ -222,6 +222,8 @@ class BattleScene:
                 for u in stunned:
                     lines.append(tr('{name} fica atordoado por {turns} turno(s)!', name=u.name, turns=1))
                     self._popup(u, tr("ATORDOADO"), COLORS["muted"])
+            elif ev[0] == "kill_xp":                 # queda sem golpe final: XP de abate de quem causou dano
+                lines.extend(self._level_lines(ev[2]))
         self.battle.events.clear()
         return lines
 
@@ -1172,7 +1174,8 @@ class BattleScene:
         spell = self.catalog.get_spell(spell_id)
         level = spell.level(lv)
         lines = []
-        for t in self._spell_targets_at_cursor():
+        targets = self._spell_targets_at_cursor()
+        for t in targets:
             if spell.kind == "buff" and spell.buff_stat == "stealth":
                 lines.append((t.name, tr('Furtiva {turns} turnos: +{mov} MOV, +{power}% CRIT', turns=level.turns, mov=level.mov, power=level.power), COLORS["good"]))
                 continue
@@ -1201,6 +1204,9 @@ class BattleScene:
                 from core.combat.weapon_fx import holy_bonus
                 from core.combat.techniques import stun_turns
                 extra = tr('  SOMBRIO +50%') if holy_bonus(spell_id, t) > 1 else ""
+                if spell.split and len(targets) > 1:        # forca dividida entre os alvos
+                    dmg = max(1, round(dmg / len(targets)))
+                    extra += tr('  dividido por {n}', n=len(targets))
                 if spell.crit_pct:
                     extra += tr('  CRITICO!')
                 if spell.hits > 1:

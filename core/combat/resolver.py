@@ -117,6 +117,7 @@ def _strike(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap, units: list
     crit_mult = weapon_fx.fx(att, "crit_mult") or formulas.CRIT_MULTIPLIER
     damage = fc.damage * variance * (crit_mult if crit else 1)
     dealt = dfn.character.take_damage(max(1, round(damage)))
+    experience.record(att, dfn, dealt)
     weapon_fx.after_hit(att, dfn, dealt)
     from core.combat.skill_points import gain
     gain(att, dealt, crit)                            # classes de combate: acertar rende SP (critico rende mais)
@@ -130,7 +131,9 @@ def reflect(dfn: BattleUnit, att: BattleUnit, dealt: int) -> int:
     if b is None or dealt <= 0 or not att.is_alive or att.character.hp <= 1:
         return 0
     back = min(max(1, round(dealt * b["pct"] / 100)), att.character.hp - 1)
-    return att.character.take_damage(back)
+    back = att.character.take_damage(back)
+    experience.record(dfn, att, back)
+    return back
 
 
 def _award_xp(outcome: ActionOutcome, rng: random.Random, xp_teams: Collection[str]) -> None:
@@ -178,9 +181,10 @@ def resolve_attack(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap,
     outcome.revealed = reveal(att)                      # atacou: sai da fumaca
     xp: dict[BattleUnit, int] = defaultdict(int)
     for s in outcome.strikes:
-        xp[s.attacker] += (experience.damage_xp(s.attacker.character, s.defender.character,
-                                                s.damage, s.killed)
+        xp[s.attacker] += (experience.damage_xp(s.attacker.character, s.defender.character, s.damage, False)
                            if s.hit else experience.MISS_XP)
+        if s.killed:                                     # bonus de abate repartido entre quem causou dano
+            experience.merge(xp, experience.kill_xp(s.defender, s.attacker))
     outcome.xp = dict(xp)
     _award_xp(outcome, rng, xp_teams)
     return outcome
@@ -225,6 +229,7 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
     targets = cap_targets(spell_affected_units(caster, spell.target, spell_area(battle_map, target_pos, level), units),
                           target_pos, level.targets)
     total_xp = 0
+    kill_bonus: dict = {}
     for t in targets:
         if spell.kind == "buff":
             from core.combat.buffs import add_buff
@@ -243,6 +248,8 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
                 total_xp += experience.MISS_XP
                 continue
             base = formulas.spell_damage(caster, t, level, battle_map, spell_id, spell)
+            if spell.split and len(targets) > 1:           # golpe fisico em area: a forca se divide entre os alvos
+                base /= len(targets)
             amount, crit_any, strikes = 0, bool(spell.crit_pct), []
             for _ in range(spell.hits):
                 if not t.is_alive:
@@ -252,9 +259,12 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
                 dealt = t.character.take_damage(
                     max(1, round(base * variance * (formulas.CRIT_MULTIPLIER if crit else 1))))
                 amount += dealt
+                experience.record(caster, t, dealt)
                 crit_any = crit_any or crit
                 strikes.append((dealt, crit or bool(spell.crit_pct), t.character.hp))
-            total_xp += experience.damage_xp(ch, t.character, amount, not t.is_alive)
+            total_xp += experience.damage_xp(ch, t.character, amount, False)
+            if not t.is_alive:
+                experience.merge(kill_bonus, experience.kill_xp(t, caster))
             reflected = reflect(t, caster, amount) if level.stat == "attack" and t.is_enemy_of(caster) else 0
             stun = stun_turns(spell, t) if t.is_alive else 0
             if spell.stun_on_crit and not crit_any:            # Furia do Norte: so atordoa no critico
@@ -275,7 +285,7 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
             continue
         else:
             amount = t.character.heal(formulas.spell_heal(caster, level))
-            total_xp += experience.heal_xp(amount)
+            total_xp += experience.heal_xp(amount, t.character.stats.max_hp)
         outcome.effects.append(SpellEffect(t, amount, t.character.hp, not t.is_alive))
 
     if spell.kind == "damage":
@@ -284,6 +294,7 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
     if spell.kind == "damage" and spell.drain_pct and rng.uniform(0, 100) < spell.drain_pct:
         outcome.drained = ch.heal(sum(e.amount for e in outcome.effects))
     outcome.xp = {caster: max(experience.MISS_XP, total_xp)}
+    experience.merge(outcome.xp, kill_bonus)
     _award_xp(outcome, rng, xp_teams)
     return outcome
 

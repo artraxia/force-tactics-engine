@@ -260,7 +260,9 @@ def _strike_damage(att: BattleUnit, dfn: BattleUnit, battle_map, units, rng, *, 
     dmg *= (1 + dmg_pct / 100) * rng.uniform(1 - formulas.DAMAGE_VARIANCE, 1 + formulas.DAMAGE_VARIANCE)
     if crit:
         dmg *= formulas.CRIT_MULTIPLIER
-    return True, crit, dfn.character.take_damage(max(1, round(dmg)))
+    dealt = dfn.character.take_damage(max(1, round(dmg)))
+    experience.record(att, dfn, dealt)
+    return True, crit, dealt
 
 
 def resolve_sync(active: BattleUnit, partner: BattleUnit, target: BattleUnit, battle_map, units: list[BattleUnit],
@@ -282,6 +284,7 @@ def resolve_sync(active: BattleUnit, partner: BattleUnit, target: BattleUnit, ba
             opener.character.spend_mp(level.mp)
             dmg = target.character.take_damage(max(1, round(formulas.spell_damage(opener, target, level, battle_map, sid)
                                                              * rng.uniform(0.9, 1.1))))
+            experience.record(opener, target, dmg)
             out.steps.append(SyncStep(opener, "spell", dmg, label=catalog.get_spell(sid).name))
             if combo.lifesteal_to_finisher and dmg:
                 out.healed[finisher] = finisher.character.heal(dmg)
@@ -311,6 +314,9 @@ def resolve_sync(active: BattleUnit, partner: BattleUnit, target: BattleUnit, ba
     # ----- experiencia -----
     for u in (opener, finisher):
         dealt = sum(s.amount for s in out.steps if s.actor is u and s.kind in ("spell", "strike"))
-        out.xp[u] = max(experience.MISS_XP, experience.damage_xp(u.character, target.character, dealt, out.killed)
+        out.xp[u] = max(experience.MISS_XP, experience.damage_xp(u.character, target.character, dealt, False)
                         if dealt else experience.heal_xp(out.healed.get(u, 0)) + 5)
+    if not target.is_alive:                     # bonus de abate repartido (golpe final = finalizador)
+        struck = any(s.actor is finisher and s.kind == "strike" for s in out.steps)
+        experience.merge(out.xp, experience.kill_xp(target, finisher if struck else opener))
     return out

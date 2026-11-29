@@ -992,5 +992,6 @@
   "REFLETE": "REFLECT",
   "O escudo de {name} devolve {damage} de dano a {name2}!": "{name}'s shield returns {damage} damage to {name2}!",
   "{name} ergue o escudo: devolve {amount}% do dano de golpes fisicos por {turns} turnos.": "{name} raises the shield: returns {amount}% of physical damage for {turns} turns.",
-  "Devolve {power}% do dano fisico recebido ({turns} turnos)": "Returns {power}% of physical damage taken ({turns} turns)"
+  "Devolve {power}% do dano fisico recebido ({turns} turnos)": "Returns {power}% of physical damage taken ({turns} turns)",
+  "  dividido por {n}": "  split among {n}"
 }

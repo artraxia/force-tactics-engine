@@ -216,7 +216,7 @@ def test_heal_restores_hp_and_can_target_self(catalog, road_map):
     priest.character.take_damage(3)
     out = resolve_spell(priest, "heal", 1, ally.pos, road_map, [priest, ally], catalog, random.Random(1))
     assert out.effects[0].amount > 0
-    assert priest.character.xp == experience.HEAL_XP
+    assert priest.character.xp == experience.heal_xp(out.effects[0].amount, ally.character.stats.max_hp) > experience.HEAL_XP
     out = resolve_spell(priest, "heal", 1, priest.pos, road_map, [priest, ally], catalog, random.Random(1))
     assert priest.character.hp == priest.character.stats.max_hp
 

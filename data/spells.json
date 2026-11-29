@@ -269,7 +269,7 @@
       "levels": [
         {
           "mp": 5,
-          "power": 1,
+          "power": 6,
           "range": [
             1,
             1
@@ -278,14 +278,15 @@
         },
         {
           "mp": 9,
-          "power": 5,
+          "power": 11,
           "range": [
             1,
             1
           ],
           "area": 1
         }
-      ]
+      ],
+      "split": true
     },
     "kiai": {
       "name": "Kiai do Dragao",
@@ -310,9 +311,10 @@
             1,
             3
           ],
-          "area": 0
+          "area": 1
         }
-      ]
+      ],
+      "split": true
     },
     "ibuki": {
       "name": "Ibuki",

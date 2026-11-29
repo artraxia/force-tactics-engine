@@ -102,7 +102,8 @@ def _spell_score(unit, spell, level, center, battle_map, units) -> float:
         from core.combat.techniques import expected_factor
         factor = expected_factor(spell)           # Golpe Duplo, critico sorteado
         for t in affected:
-            dmg = round(spell_damage(unit, t, level, battle_map, spell.id, spell) * factor)
+            dmg = round(spell_damage(unit, t, level, battle_map, spell.id, spell) * factor
+                        / (len(affected) if spell.split else 1))
             total += min(dmg, t.character.hp)
             score += min(dmg, t.character.hp)
             if dmg >= t.character.hp:

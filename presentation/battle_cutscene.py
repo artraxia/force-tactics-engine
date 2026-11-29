@@ -6,6 +6,7 @@ Z/X/Enter pula a animacao.
 from __future__ import annotations
 
 import math
+import random
 
 from core.i18n import tr
 
@@ -22,7 +23,7 @@ from presentation import ranged, vfx
 from presentation.hud import COLORS
 from presentation.sfx import SFX, SPELL_SOUND, STYLE_SWING, TECH_SWING, is_block, swing_for
 from presentation.sprites import (
-    POSE_BREATH, POSE_CROUCH, POSE_DEFEATED, POSE_FOLLOW, POSE_HURT, POSE_IDLE, POSE_SPECIAL, POSE_STRIKE,
+    POSE_BREATH, POSE_CROUCH, POSE_DEFEATED, POSE_FOLLOW, POSE_HURT, POSE_IDLE, POSE_RUN, POSE_SPECIAL, POSE_STRIKE,
     POSE_WINDUP, TECH_GUARD, TECH_POSES, SpriteBank,
 )
 
@@ -34,6 +35,7 @@ OUTRO = 0.7
 SCALE = 4
 STRIKE_HOLD = 0.18     # quanto tempo a pose de golpe fica na tela apos o impacto
 SHAKE = 5              # amplitude (px) do tremor de quem recebe dano
+DASH = 0.42            # corte de velocidade entre um alvo e o proximo (tecnicas e magias de area)
 
 GROUND = {
     "plain": ((96, 168, 80), (70, 138, 58)),
@@ -69,9 +71,13 @@ class Beat:
     projectile: str | None = None   # ataque a distancia: camera segue o projetil (presentation/ranged.py)
     dist: int = 0
     tech: str | None = None         # tecnica marcial (poses proprias na folha de tecnicas do monge)
+    target: object = None           # quem recebe o golpe (None = quem esta do outro lado); "dash" = o proximo alvo
+    follow: bool = False            # magia de area: o efeito cai no proximo alvo sem conjurar de novo
 
     @property
     def length(self) -> float:
+        if self.kind == "dash":
+            return DASH
         return ranged.shot_length(self.dist) if self.projectile else LUNGE + IMPACT + BEAT_PAUSE
 
     @property
@@ -89,10 +95,15 @@ class BattleCutscene:
         self.hud = hud
         self.sprites = sprites
         self.map = battle_map
-        self.units = {"left": left, "right": right}
+        self.units = {"left": left, "right": right}      # quem esta em cada lado no inicio
         self.beats = beats
-        self.hp_shown = {side: float(hp_start[side]) for side in ("left", "right")}
-        self.hp_from = dict(self.hp_shown)
+        for b in beats:
+            if b.target is None:
+                b.target = self.units[_other(b.actor_side)]
+        # HP por unidade (com varios alvos, o lado do alvo troca de lutador); hp_shown = o que cada lado mostra
+        self._hp = {(self.units[k] if k in ("left", "right") else k): float(v) for k, v in hp_start.items()}
+        self._hp_from = dict(self._hp)
+        self.hp_shown = {side: self._hp.get(self.units[side], 0.0) for side in ("left", "right")}
         self.title = title
         self.spell_color = spell_color or (255, 150, 50)
         self.t = 0.0
@@ -153,45 +164,57 @@ class BattleCutscene:
         if outcome.kind != "damage" or not outcome.effects:
             return None
         first = outcome.effects[0]
-        target = first.target
-        left, right = (target, caster) if caster.team == "ally" else (caster, target)
+        left, right = (first.target, caster) if caster.team == "ally" else (caster, first.target)
         caster_side = "right" if caster is right else "left"
-        target_side = "left" if caster_side == "right" else "right"
-        hp_start = {caster_side: caster.character.hp + sum(getattr(e, "reflected", 0) for e in outcome.effects),
-                    target_side: first.hp_after + first.amount}
+        hp_start = {caster: caster.character.hp + sum(getattr(e, "reflected", 0) for e in outcome.effects)}
+        for e in outcome.effects:
+            hp_start.setdefault(e.target, e.hp_after + e.amount)
         extra = len(outcome.effects) - 1
         title = f"{caster.name}: {outcome.spell_name} {outcome.spell_level}!" + (tr('  (+{extra} alvos)', extra=extra) if extra else "")
-        kind = "hit" if outcome.style == "strike" else "spell"     # tecnica de golpe: avanca e bate
+        strike = outcome.style == "strike"                  # tecnica de golpe: avanca e bate em cada alvo
+        beats: list[Beat] = []
+        for n, e in enumerate(outcome.effects):
+            if n:                                           # corte de velocidade ate o proximo alvo
+                beats.append(Beat(caster_side, "dash", 0, e.hp_after, "", "swing_fist" if strike else None,
+                                  target=e.target, follow=not strike))
+            beats += cls._effect_beats(outcome, caster, caster_side, e, follow=n > 0 and not strike)
+        return cls(screen_size, hud, sprites, battle_map, left, right, beats, hp_start, title)
+
+    @staticmethod
+    def _effect_beats(outcome: SpellOutcome, caster: BattleUnit, caster_side: str, e, follow: bool) -> list[Beat]:
+        """Golpes de uma tecnica/magia sobre um alvo. follow=True: magia de area ja conjurada (so o efeito cai)."""
+        target = e.target
+        kind = "hit" if outcome.style == "strike" else "spell"
         effect = vfx.TECH_VFX.get(outcome.spell_id) if outcome.style == "strike" else vfx.SPELL_VFX.get(outcome.spell_id)
         dist = distance(caster.pos, target.pos)
-        proj = ranged.SPELL_PROJECTILE.get(effect) if dist >= 2 else None
+        proj = ranged.SPELL_PROJECTILE.get(effect) if dist >= 2 and not follow else None
         weapon_tech = outcome.style == "strike" and caster.character.weapon is not None \
             and caster.character.weapon.type != "fist"            # tecnica de arma (ladino): golpe/tiro da arma
-        label = str(first.amount)
+        label = str(e.amount)
         if weapon_tech:
-            if getattr(first, "crit", False):
-                kind, label = "crit", tr('Critico! {damage}', damage=first.amount)
+            if getattr(e, "crit", False):
+                kind, label = "crit", tr('Critico! {damage}', damage=e.amount)
             proj = ranged.weapon_projectile(caster, caster.pos, target.pos) if dist >= 2 else None
         swing = swing_for(caster) if weapon_tech else TECH_SWING.get(outcome.spell_id, STYLE_SWING.get(outcome.style, "cast"))
-        killed = any(e.killed for e in outcome.effects)
+        if follow:
+            swing = None
         tech = outcome.spell_id if outcome.spell_id in TECH_POSES else None
         fx_on_hit = ranged.SPELL_IMPACT.get(effect, effect) if proj else effect
-        if getattr(first, "dodged", False):                 # Foco Total: o alvo esquiva da tecnica fisica
-            beats = [Beat(caster_side, "miss", 0, first.hp_after, tr('Esquivou!'), swing, "miss", False,
-                          projectile=proj, dist=dist, tech=tech)]
-        elif len(getattr(first, "strikes", ())) > 1:         # Golpe Duplo: um golpe por vez, cada um com seu critico
+        if getattr(e, "dodged", False):                     # Foco Total: o alvo esquiva da tecnica fisica
+            return [Beat(caster_side, "miss", 0, e.hp_after, tr('Esquivou!'), swing, "miss", False,
+                         projectile=proj, dist=dist, tech=tech, target=target, follow=follow)]
+        if len(getattr(e, "strikes", ())) > 1:              # Golpe Duplo: um golpe por vez, cada um com seu critico
             beats = []
-            for i, (amount, crit, hp_after) in enumerate(first.strikes):
+            for i, (amount, crit, hp_after) in enumerate(e.strikes):
                 k = "crit" if crit else "hit"
                 text = tr('Critico! {damage}', damage=amount) if crit else str(amount)
-                last = i == len(first.strikes) - 1
-                beats.append(Beat(caster_side, k, amount, hp_after, text, swing, k, killed and last, alert=i > 0,
-                                  vfx=fx_on_hit, projectile=proj, dist=dist, tech=tech))
-        else:
-            beats = [Beat(caster_side, kind, first.amount, first.hp_after, label, swing,
-                          SPELL_SOUND.get(outcome.spell_id, "fire"), killed,
-                          vfx=fx_on_hit, projectile=proj, dist=dist, tech=tech)]
-        return cls(screen_size, hud, sprites, battle_map, left, right, beats, hp_start, title)
+                last = i == len(e.strikes) - 1
+                beats.append(Beat(caster_side, k, amount, hp_after, text, swing, k, e.killed and last, alert=i > 0,
+                                  vfx=fx_on_hit, projectile=proj, dist=dist, tech=tech, target=target))
+            return beats
+        return [Beat(caster_side, kind, e.amount, e.hp_after, label, swing,
+                     SPELL_SOUND.get(outcome.spell_id, "fire"), e.killed,
+                     vfx=fx_on_hit, projectile=proj, dist=dist, tech=tech, target=target, follow=follow)]
 
     # ---------- ciclo ----------
     @property
@@ -216,15 +239,19 @@ class BattleCutscene:
             if prev_t < when <= self.t:
                 SFX.play(name)
         for i, beat in enumerate(self.beats):
+            if beat.kind == "dash":
+                continue
             start = self.starts[i] + beat.hit_at
-            target = "left" if beat.actor_side == "right" else "right"
+            target = beat.target
             if prev_t < start <= self.t:
-                self.hp_from[target] = self.hp_shown[target]
+                self._hp_from[target] = self._hp.get(target, 0.0)
             if start <= self.t <= start + IMPACT:
                 k = (self.t - start) / IMPACT
-                self.hp_shown[target] = self.hp_from[target] + (beat.hp_after - self.hp_from[target]) * k
+                self._hp[target] = self._hp_from[target] + (beat.hp_after - self._hp_from[target]) * k
             elif self.t > start + IMPACT:
-                self.hp_shown[target] = beat.hp_after
+                self._hp[target] = beat.hp_after
+        for side in ("left", "right"):
+            self.hp_shown[side] = self._hp.get(self._unit(side), 0.0)
         if self.t >= self.total:
             self.done = True
 
@@ -238,14 +265,24 @@ class BattleCutscene:
                 return i, self.t - self.starts[i]
         return None
 
+    def _unit(self, side: str) -> BattleUnit:
+        """Quem esta neste lado agora: com varios alvos, troca no meio do corte de velocidade."""
+        unit = self.units[side]
+        for start, b in zip(self.starts, self.beats):
+            if start > self.t:
+                break
+            if _other(b.actor_side) == side and (b.kind != "dash" or self.t >= start + DASH / 2):
+                unit = b.target
+        return unit
+
     # ---------- desenho ----------
     def _shot(self, i: int) -> ranged.RangedShot:
         if i not in self._shots:
             beat = self.beats[i]
-            target = "left" if beat.actor_side == "right" else "right"
+            target = _other(beat.actor_side)
 
             def fighter(side):
-                unit = self.units[side]
+                unit = beat.target if side == target else self.units[side]
                 terrain = self.map.terrain_at(unit.pos).id
                 return ranged.Fighter(self.sprites.id_for(unit.character), unit.team, side,
                                       GROUND.get(terrain, GROUND["plain"]), terrain)
@@ -267,8 +304,17 @@ class BattleCutscene:
             return
         ground_y = int(h * 0.62)
         from presentation import backdrops
-        terr = {side: self.map.terrain_at(self.units[side].pos).id for side in ("left", "right")}
-        if not backdrops.draw_split(screen.subsurface((0, 0, w, h)), terr["left"], terr["right"]):
+        terr = {side: self.map.terrain_at(self._unit(side).pos).id for side in ("left", "right")}
+        dash = current if current and self.beats[current[0]].kind == "dash" else None
+        dash_u = dash[1] / DASH if dash else 0.0
+        dash_side = _other(self.beats[dash[0]].actor_side) if dash else None
+        drawn = False
+        if dash:                                    # corte: o cenario corre em direcao ao proximo alvo
+            ease = dash_u * dash_u * (3 - 2 * dash_u)
+            cam = ease * w * 1.6 * (-1 if dash_side == "left" else 1)
+            drawn = backdrops.draw_scroll(screen.subsurface((0, 0, w, h)), terr["left"], terr["right"], cam,
+                                          lambda x: max(0.0, min(1.0, (x - w / 2) / 120 + 0.5)))
+        if not drawn and not backdrops.draw_split(screen.subsurface((0, 0, w, h)), terr["left"], terr["right"]):
             for y in range(ground_y):                       # sem fundo ilustrado: ceu em degrade
                 k = y / ground_y
                 pygame.draw.line(screen, (int(90 + 80 * k), int(140 + 70 * k), int(220 - 20 * k)), (0, y), (w, y))
@@ -281,12 +327,12 @@ class BattleCutscene:
         current = self._current()
         slide = min(1.0, self.t / INTRO)
         for side in ("left", "right"):
-            unit = self.units[side]
+            unit = self._unit(side)
             face_left = side == "right"
             pose_idx, offset_x, flash = self._pose(side, current), 0, False
             cx = int(w * (0.27 if side == "left" else 0.73))
             cx += int((1 - slide) * (-w * 0.4 if side == "left" else w * 0.4))
-            if current:
+            if current and self.beats[current[0]].kind != "dash":
                 i, bt = current
                 beat = self.beats[i]
                 if beat.actor_side == side and beat.kind != "spell" and bt < LUNGE:
@@ -300,6 +346,15 @@ class BattleCutscene:
                     offset_x += int(SHAKE * k) * (1 if int(bt * 40) % 2 else -1)   # tremor ao receber dano
                 elif beat.actor_side != side and beat.kind == "miss" and LUNGE <= bt < LUNGE + IMPACT:
                     offset_x = 30 * (-1 if side == "left" else 1)  # esquiva
+            alpha = 255
+            if dash and side == dash_side:          # o alvo anterior fica para tras; o proximo chega pela borda
+                inward = 1 if side == "left" else -1
+                if dash_u < 0.5:                    # some no rastro da corrida, sem cruzar o atacante
+                    offset_x += int(w * 0.08 * (dash_u / 0.5)) * inward
+                    alpha = int(255 * max(0.0, 1 - dash_u / 0.35))
+                else:
+                    u = (dash_u - 0.5) / 0.5
+                    offset_x -= int(w * 0.6 * (1 - u) ** 2) * inward
             img = self.sprites.pose(self.sprites.id_for(unit.character), unit.team, pose_idx, face_left, SCALE)
             from core.combat.flight import airborne
             flying = airborne(unit) and self.hp_shown[side] > 0      # no ar (derrotado: cai no chao)
@@ -312,9 +367,12 @@ class BattleCutscene:
             if side == self.ambush_side and self.beats and self.t < self.starts[0] + LUNGE:
                 img = img.copy()
                 img.set_alpha(110)
-            if self.units[side].character.hp <= 0 and self.t > self.total - OUTRO and self.hp_shown[side] <= 0:
+            if unit.character.hp <= 0 and self.t > self.total - OUTRO and self.hp_shown[side] <= 0:
                 img = img.copy()
                 img.set_alpha(max(0, int(255 * (1 - (self.t - (self.total - OUTRO)) / OUTRO))))
+            elif alpha < 255:
+                img = img.copy()
+                img.set_alpha(alpha)
             screen.blit(img, rect)
             if flash:
                 white = img.copy()
@@ -324,6 +382,8 @@ class BattleCutscene:
                 self._effects(screen, side, rect, *current)
             self._rects[side] = rect
 
+        if dash:
+            _speed_lines(screen, self.t, math.sin(math.pi * dash_u))
         if current:
             self._spell_vfx(screen, *current)
         self._title(screen)
@@ -334,21 +394,25 @@ class BattleCutscene:
         """Qual quadro da tira cada lado mostra neste instante."""
         idle = POSE_BREATH if int(self.t * 3) % 2 else POSE_IDLE
         # ja caiu em um golpe anterior (ou neste) -> fica derrotado
+        shown = self._unit(side)
         if current:
             i, bt = current
             for j in range(i + 1):
                 beat = self.beats[j]
-                target = "left" if beat.actor_side == "right" else "right"
-                if target == side and beat.hp_after <= 0 and beat.kind != "miss" and (j < i or bt >= LUNGE + IMPACT):
+                if beat.target is shown and beat.kind not in ("miss", "dash") and beat.hp_after <= 0 \
+                        and (j < i or bt >= LUNGE + IMPACT):
                     return POSE_DEFEATED
         elif self.t >= INTRO and any(
-                b.kind != "miss" and b.hp_after <= 0 and ("left" if b.actor_side == "right" else "right") == side
-                for b in self.beats):
+                b.kind not in ("miss", "dash") and b.hp_after <= 0 and b.target is shown for b in self.beats):
             return POSE_DEFEATED
         if not current:
             return idle
         i, bt = current
         beat = self.beats[i]
+        if beat.kind == "dash":                   # correndo ate o proximo alvo (magia: segue conjurando)
+            if beat.actor_side == side:
+                return POSE_SPECIAL if beat.follow else POSE_RUN
+            return idle
         if beat.actor_side == side:
             tech = TECH_POSES.get(beat.tech) if beat.tech else None
             if beat.kind == "spell":
@@ -358,7 +422,7 @@ class BattleCutscene:
                     if bt < LUNGE + IMPACT:
                         return tech[1]
                     return tech[2] if bt < LUNGE + IMPACT + 0.25 else idle
-                return POSE_SPECIAL if bt < LUNGE + IMPACT else idle
+                return POSE_SPECIAL if bt < LUNGE + IMPACT or beat.follow else idle
             if tech:
                 windup, strike, follow = tech
             else:
@@ -401,8 +465,10 @@ class BattleCutscene:
 
     def _effects(self, screen, side, rect, i, bt) -> None:
         beat = self.beats[i]
+        if beat.kind == "dash":
+            return
         if beat.actor_side == side:
-            if beat.kind == "spell" and bt < LUNGE + IMPACT and not beat.tech:   # aura de conjuracao no lancador
+            if beat.kind == "spell" and bt < LUNGE + IMPACT and not beat.tech and not beat.follow:   # aura de conjuracao no lancador
                 r = 20 + int(30 * (bt / (LUNGE + IMPACT)))
                 pygame.draw.circle(screen, self.spell_color, rect.center, r, 3)
             return
@@ -425,7 +491,7 @@ class BattleCutscene:
     def _spell_vfx(self, screen, i, bt) -> None:
         """Efeito da magia (fogo, gelo, raio, dreno...) por cima dos lutadores."""
         beat = self.beats[i]
-        if not beat.vfx or beat.kind == "miss":
+        if not beat.vfx or beat.kind in ("miss", "dash"):
             return
         k = (bt - self.VFX_START) / self.VFX_LEN
         if not 0 <= k <= 1:
@@ -458,7 +524,7 @@ class BattleCutscene:
         screen.blit(surf, surf.get_rect(center=box.center))
 
     def _status(self, screen, side, x) -> None:
-        unit = self.units[side]
+        unit = self._unit(side)
         ch = unit.character
         box = pygame.Rect(x, self.h - 84, 260, 68)
         self.hud.box(screen, box)
@@ -467,3 +533,23 @@ class BattleCutscene:
         self.hud.text(screen, tr('HP {hp}/{max_hp}', hp=hp, max_hp=ch.stats.max_hp), (box.x + 12, box.y + 36))
         self.hud.bar(screen, pygame.Rect(box.x + 110, box.y + 40, 136, 10), hp / max(1, ch.stats.max_hp),
                      COLORS["hp"])
+
+
+def _other(side: str) -> str:
+    return "left" if side == "right" else "right"
+
+
+def _speed_lines(screen: pygame.Surface, t: float, intensity: float) -> None:
+    """Linhas de velocidade horizontais (mesmo visual do trajeto dos projeteis em presentation/ranged.py)."""
+    if intensity <= 0.05:
+        return
+    w, h = screen.get_size()
+    layer = pygame.Surface((w, h), pygame.SRCALPHA)
+    r = random.Random(int(t * 40))
+    for _ in range(int(14 + 22 * intensity)):
+        y = r.randint(20, h - 20)
+        ln = r.randint(80, 260) * (0.5 + intensity)
+        x = r.randint(-100, w)
+        a = int(r.randint(80, 170) * intensity)
+        pygame.draw.line(layer, (255, 255, 255, a), (x, y), (x + ln, y), r.choice((2, 2, 3)))
+    screen.blit(layer, (0, 0))

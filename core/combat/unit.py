@@ -14,6 +14,8 @@ class BattleUnit:
     team: str  # "ally" | "enemy"
     buffs: list = field(default_factory=list)   # bonus temporarios (core/combat/buffs.py)
     sp: int = 0          # pontos de tecnica (core/combat/skill_points.py): comecam zerados a cada batalha
+    damage_by: dict = field(default_factory=dict)   # dano recebido por atacante (divisao do bonus de abate)
+    kill_credited: bool = False                     # o bonus de abate desta queda ja foi distribuido
 
     @property
     def name(self) -> str:
