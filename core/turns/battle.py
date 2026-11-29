@@ -61,6 +61,7 @@ class Battle:
         self.loot_gold = 0
         self.loot: list[dict] = []         # itens recolhidos (dicts de ItemRef), ja sorteados
         self.last_loot: list[str] = []     # nomes recolhidos na ultima acao (para a UI)
+        self.last_gold = 0                 # ouro recolhido na ultima acao (para a UI)
         self.round = 0
         self.fallen: dict[BattleUnit, int] = {}     # unidade caida -> rodada em que caiu (ressurreicao)
         self.sync_used: set[str] = set()            # duplas que ja fizeram ataque sincrono nesta rodada
@@ -374,9 +375,11 @@ class Battle:
         """Recolhe ouro e sorteia drops dos inimigos que acabaram de cair."""
         self._track_fallen()
         self.last_loot = []
+        self.last_gold = 0
         for u in [u for u in self.drops if not u.is_alive]:
             table = self.drops.pop(u)
             self.loot_gold += table.get("gold", 0)
+            self.last_gold += table.get("gold", 0)
             for d in table.get("drops", []):
                 if self.rng.uniform(0, 100) >= d.get("chance", 100):
                     continue

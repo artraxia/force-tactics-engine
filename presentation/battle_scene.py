@@ -131,6 +131,9 @@ class BattleScene:
         self.timer = 0.0
         self.ai_plan: AIPlan | None = None
         self.cutscene: BattleCutscene | None = None
+        self.result_box = None                 # resultado da acao por cima da tela lateral (presentation/result_box.py)
+        self.result_shown = False
+        self._pending_results: tuple[list, bool] = ([], False)
         self._level_up_sfx = False
         self._after_cutscene: Callable[[], None] | None = None
 
@@ -304,14 +307,27 @@ class BattleScene:
             then()
             if level_up:
                 SFX.play("level_up")
+        results, hold = self._pending_results
+        self._pending_results = ([], False)
         if cutscene and self.settings.animations:
             self.cutscene = cutscene
             self._after_cutscene = finish
             self.mode = Mode.CUTSCENE
+            self.result_box, self.result_shown = None, False
+            if results:                           # o resultado fica na tela lateral (e sai do registro do mapa)
+                from presentation.result_box import ResultBox
+                self.result_box = ResultBox(self.hud, results, hold)
+                shown = {t for t, _ in results}
+                self.log_lines = [l for l in self.log_lines if l not in shown]
         else:
             if cutscene:
                 cutscene.play_summary()
             finish()
+
+    def _results_at(self) -> float:
+        """Instante da tela lateral em que a cena para e o resultado aparece (antes do derrotado sumir)."""
+        cs = self.cutscene
+        return getattr(cs, "results_at", cs.total)
 
     def _screen_size(self) -> tuple[int, int]:
         return self.view_px[0], self.view_px[1] + PANEL_H
@@ -326,7 +342,14 @@ class BattleScene:
             return
         if self.mode == Mode.CUTSCENE:
             if event.key in CONFIRM + CANCEL:
-                self.cutscene.skip()
+                if self.result_box is not None and self.result_shown:
+                    self.result_box.confirm()            # proxima pagina / fecha
+                elif self.result_box is not None:        # pula a animacao direto para o resultado
+                    self.cutscene.t = max(self.cutscene.t, self._results_at())
+                    self.cutscene.update(0.0)
+                    self.result_shown = True
+                else:
+                    self.cutscene.skip()
             return
         if self.mode == Mode.GAME_OVER:
             if event.key in CONFIRM:
@@ -528,7 +551,7 @@ class BattleScene:
             lines.append(tr('{name} foi derrotado!', name=out.target.name))
         lines.append(tr('{v} gastou o proprio turno.', v=out.finisher.name if out.finisher is not self.active else out.opener.name))
         SFX.play("crit")
-        lines = lines + self._loot_lines() + self._level_lines(out)
+        lines = lines + self._stage_results(out, [out.target] if out.killed else [])
         self._log(lines)
         return lines
 
@@ -718,16 +741,33 @@ class BattleScene:
             self.hurt[unit] = HURT_SECONDS
 
     def _level_lines(self, outcome) -> list[str]:
+        return [t for t, _ in self._level_lines_colored(outcome)]
+
+    def _level_lines_colored(self, outcome) -> list[tuple[str, tuple]]:
+        from presentation.result_box import LEVEL_COLOR
         lines = []
         for unit, xp in outcome.xp.items():
             if unit.team == "ally" and unit.is_alive:
-                lines.append(tr('{name} ganhou {xp} XP.', name=unit.name, xp=xp))
+                lines.append((tr('{name} ganhou {xp} XP.', name=unit.name, xp=xp), COLORS["text"]))
         for unit, ups in outcome.level_ups.items():
             if ups and unit.team == "ally":
                 self._level_up_sfx = True
             for r in ups:
-                lines.append(tr('{name} subiu para o Nv {new_level}!  {summary}', name=unit.name, new_level=r.new_level, summary=r.summary()))
+                lines.append((tr('{name} subiu para o Nv {new_level}!  {summary}', name=unit.name, new_level=r.new_level, summary=r.summary()), LEVEL_COLOR))
         return lines
+
+    def _stage_results(self, outcome, defeated) -> list[str]:
+        """Prepara o resultado que fica na tela lateral (derrotados, ouro e itens, XP, nivel) e devolve as linhas
+        de espolio/XP para o registro. Espera confirmacao se alguem caiu, subiu de nivel ou houve espolio."""
+        from presentation.result_box import DEFEAT_COLOR
+        res = [(tr('{name} foi derrotado!', name=u.name), DEFEAT_COLOR) for u in defeated]
+        loot = self._loot_lines()
+        res += [(l, COLORS["good"]) for l in loot]
+        level = self._level_lines_colored(outcome)
+        res += level
+        hold = bool(defeated or loot or any(ups for u, ups in outcome.level_ups.items() if u.team == "ally"))
+        self._pending_results = (res, hold)
+        return loot + [t for t, _ in level]
 
     def _show_attack(self, attacker: BattleUnit, outcome: AttackOutcome, target: BattleUnit) -> list[str]:
         if outcome.hesitated:
@@ -753,13 +793,14 @@ class BattleScene:
                 self._popup(s.attacker, str(s.reflected), COLORS["bad"])
             if s.killed:
                 lines.append(tr('{name} foi derrotado!', name=s.defender.name))
-        lines += self._loot_lines() + self._level_lines(outcome)
+        lines += self._stage_results(outcome, [s.defender for s in outcome.strikes if s.killed])
         self._log(lines)
         return lines
 
     def _loot_lines(self) -> list[str]:
         names = self.battle.last_loot
-        return [tr('Encontrou: {join}', join=', '.join(names))] if names else []
+        lines = [tr('+{gold} de ouro', gold=self.battle.last_gold)] if getattr(self.battle, "last_gold", 0) else []
+        return lines + ([tr('Encontrou: {join}', join=', '.join(names))] if names else [])
 
     def _map_vfx(self, outcome: SpellOutcome) -> None:
         """Efeito pequeno no mapa sobre cada alvo (cura e ressurreicao so aparecem aqui)."""
@@ -838,7 +879,7 @@ class BattleScene:
         if outcome.drained:
             lines.append(tr('{name} drena {drained} HP!', name=caster.name, drained=outcome.drained))
             self._popup(caster, f"+{outcome.drained}", COLORS["good"])
-        lines += self._loot_lines() + self._level_lines(outcome)
+        lines += self._stage_results(outcome, [e.target for e in outcome.effects if e.killed])
         self._log(lines)
         return lines
 
@@ -899,9 +940,18 @@ class BattleScene:
             fx[2] += dt
         self.map_effects = [fx for fx in self.map_effects if fx[2] < self.MAP_VFX_TIME]
         if self.mode == Mode.CUTSCENE:   # mapa "congelado" enquanto a tela lateral roda
-            self.cutscene.update(dt)
-            if self.cutscene.done:
-                self.cutscene = None
+            if self.result_box is not None and self.result_shown:
+                self.result_box.update(dt)           # cena parada no fim; espera Z (ou fecha sozinha)
+                finished = self.result_box.done
+            else:
+                self.cutscene.update(dt)
+                if self.result_box is not None and self.cutscene.t >= self._results_at():
+                    self.result_shown = True
+                    finished = False
+                else:
+                    finished = self.cutscene.done
+            if finished:
+                self.cutscene, self.result_box, self.result_shown = None, None, False
                 then, self._after_cutscene = self._after_cutscene, None
                 then()
             return
@@ -1024,6 +1074,8 @@ class BattleScene:
     def draw(self, screen: pygame.Surface) -> None:
         if self.mode == Mode.CUTSCENE:
             self.cutscene.draw(screen)
+            if self.result_box is not None and self.result_shown:
+                self.result_box.draw(screen)
             return
         self.draw_world(screen)
         self.draw_ui(screen)

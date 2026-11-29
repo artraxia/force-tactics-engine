@@ -48,6 +48,10 @@ class SyncScene:
                        (INTRO + OPEN_T + 1.0, "crit"), (INTRO + OPEN_T + FINAL_T + 0.1, "kill" if outcome.killed else "hit")]
 
     # ---------- interface da BattleCutscene ----------
+    @property
+    def results_at(self) -> float:
+        return self.total - 0.02
+
     def skip(self) -> None:
         self.done = True
 

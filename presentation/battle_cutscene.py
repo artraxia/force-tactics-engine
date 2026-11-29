@@ -222,6 +222,11 @@ class BattleCutscene:
         end = self.starts[-1] + self.beats[-1].length if self.beats else INTRO
         return end + OUTRO
 
+    @property
+    def results_at(self) -> float:
+        """Fim da animacao, antes do derrotado esmaecer: onde a cena para para mostrar o resultado."""
+        return self.total - OUTRO
+
     def skip(self) -> None:
         self.done = True
 

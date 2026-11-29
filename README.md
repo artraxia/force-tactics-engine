@@ -36,6 +36,7 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **Combate aéreo** (`core/combat/flight.py`): quem voa é mais difícil de acertar do chão (−15), arcos e bestas acertam melhor (+10); chefes voadores só ganham o bônus depois de levantar voo.
 - **XP compartilhada** (`core/combat/experience.py`): o bônus de abate é repartido entre todos que causaram dano (25% para o golpe final, 75% pela proporção do dano); curas e ressurreição rendem XP proporcional ao HP recuperado.
 - **Tela lateral com vários alvos**: técnicas e magias de área visitam cada alvo atingido, com um corte de velocidade entre eles.
+- **Resultado na tela lateral** (`presentation/result_box.py`): derrotados, ouro, itens, XP e subidas de nível aparecem na própria cena, que só fecha quando o jogador confirma.
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -80,6 +81,8 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   Norte (Borg). A Liliana ganhou a Dança do Bardo (MP).
 - Ataques e magias de dano abrem a **tela de batalha lateral** (**Z** pula, **A** liga/desliga). Técnicas e magias
   de área mostram cada alvo atingido, com um corte de velocidade entre eles.
+  No fim, a cena para com o resultado (derrotados, ouro e itens, XP, subidas de nível): espera **Z** quando alguém
+  cai, sobe de nível ou há espólio; num golpe comum, mostra o XP e fecha sozinha.
 - **XP**: cada golpe rende XP pelo dano causado. O bônus de abate é repartido: 25% para quem dá o golpe final e 75%
   entre todos que causaram dano ao inimigo, pela proporção do dano (queda por marionete ou terreno: 100% pelo dano).
   Curas rendem 5 + 30 × (HP curado ÷ HP máximo do aliado); ressuscitar rende 30 + a mesma parte.
