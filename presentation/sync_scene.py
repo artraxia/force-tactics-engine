@@ -46,6 +46,8 @@ class SyncScene:
         self.sounds = [(0.1, "alert"), (INTRO + 0.5, "cast" if o and o.kind in ("spell", "heal", "song", "drain") else "swing_blade"),
                        (INTRO + 0.9, "hit" if o and o.amount else "heal"), (INTRO + OPEN_T + 0.7, "swing_heavy"),
                        (INTRO + OPEN_T + 1.0, "crit"), (INTRO + OPEN_T + FINAL_T + 0.1, "kill" if outcome.killed else "hit")]
+        if o and o.kind == "song":            # Cancao de Guerra: a bardo canta o Rosc Catha na abertura
+            self.sounds = [(0.1, "alert"), (INTRO + 0.15, "song")] + self.sounds[3:]
 
     # ---------- interface da BattleCutscene ----------
     @property

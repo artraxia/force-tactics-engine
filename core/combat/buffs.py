@@ -22,7 +22,7 @@ STATS = ("attack", "defense", "agility")
 def add_buff(unit: BattleUnit, stat: str, pct: int, turns: int, **extra) -> None:
     """Aplica (ou renova) um bonus. Mesmo atributo: fica o maior % e a maior duracao.
     extra: campos adicionais (ex.: mov da furtividade), tambem ficam com o maior valor."""
-    if stat not in STATS and stat not in ("poison", "immune", "ward", "stun", "stealth", "bleed", "focus", "flight", "reflect"):
+    if stat not in STATS and stat not in ("poison", "immune", "ward", "stun", "stealth", "bleed", "focus", "flight", "reflect", "chant"):
         raise ValueError(f"atributo de buff desconhecido: {stat!r}")
     for b in unit.buffs:
         if b["stat"] == stat:

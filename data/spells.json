@@ -449,7 +449,7 @@
       ]
     },
     "song": {
-      "name": "Cancao",
+      "name": "Rosc Catha",
       "kind": "buff",
       "target": "ally",
       "buff_stat": "attack",
@@ -1073,6 +1073,24 @@
           "mp": 8,
           "power": 30,
           "turns": 2,
+          "range": [
+            0,
+            0
+          ],
+          "area": 0
+        }
+      ]
+    },
+    "cetal_ice": {
+      "name": "Cétal Íce",
+      "kind": "buff",
+      "target": "ally",
+      "buff_stat": "chant",
+      "levels": [
+        {
+          "mp": 10,
+          "power": 15,
+          "turns": 4,
           "range": [
             0,
             0

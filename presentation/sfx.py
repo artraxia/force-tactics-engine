@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pygame
 
-VOLUME = {"cursor": 0.18, "confirm": 0.3, "cancel": 0.3, "step": 0.22, "coin": 0.5, "alert": 0.45,
+VOLUME = {"song": 0.55, "bard_dance": 0.55, "healing_chant": 0.55, "cursor": 0.18, "confirm": 0.3, "cancel": 0.3, "step": 0.22, "coin": 0.5, "alert": 0.45,
           "hesitate": 0.5, "level_up": 0.6}
 DEFAULT_VOLUME = 0.7
 
@@ -20,11 +20,11 @@ WEAPON_SWING = {"sword": "swing_blade", "dagger": "swing_blade", "axe": "swing_h
                 "greatsword": "swing_heavy", "maul": "swing_heavy"}
 CLASS_WEAPON_ORDER = ("natural", "fist", "sword", "lance", "spear", "axe", "bow", "crossbow", "staff", "rod", "dagger",
                      "greatsword", "maul")
-SPELL_SOUND = {"holy": "heal", "protect": "heal", "blaze": "fire", "freeze": "ice", "bolt": "bolt", "drain": "drain", "thorns": "drain", "miasma": "drain", "sandstorm": "bolt", "dragon_fire": "fire", "heal": "heal", "aura": "heal",
+SPELL_SOUND = {"song": "song", "bard_dance": "bard_dance", "cetal_ice": "healing_chant", "holy": "heal", "protect": "heal", "blaze": "fire", "freeze": "ice", "bolt": "bolt", "drain": "drain", "thorns": "drain", "miasma": "drain", "sandstorm": "bolt", "dragon_fire": "fire", "heal": "heal", "aura": "heal",
                "seiken": "seiken_hit", "mawashi_geri": "kick_hit", "kiai": "ki_blast", "ibuki": "heal",
                "smoke_bomb": "smoke", "backstab": "crit", "swift_slash": "crit", "focused_shot": "hit",
                "water_jet": "ice", "water_shield": "heal", "double_strike": "hit", "charge": "crit", "death_dive": "crit",
-               "precise_shot": "hit", "north_fury": "crit", "full_focus": "cast", "berserk": "cast", "bard_dance": "cast"}
+               "precise_shot": "hit", "north_fury": "crit", "full_focus": "cast", "berserk": "cast"}
 STYLE_SWING = {"strike": "swing_fist", "ki": "kiai"}
 TECH_SWING = {"mawashi_geri": "swing_kick"}          # som do preparo por tecnica (senao, o do estilo)
 

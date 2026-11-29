@@ -29,7 +29,9 @@ DASH = 0.42          # corte de velocidade ate o proximo alvo
 OUTRO = 0.4
 SCALE = 4
 HALO = {"defense": (110, 160, 255), "agility": (110, 230, 140), "attack": (255, 110, 90), "focus": (255, 255, 255),
-        "flight": (200, 235, 255), "reflect": (225, 225, 240), "stealth": (160, 160, 180), "mov": (110, 230, 140)}
+        "flight": (200, 235, 255), "reflect": (225, 225, 240), "stealth": (160, 160, 180), "mov": (110, 230, 140),
+        "chant": (120, 240, 160)}
+CHANTS = {"song", "bard_dance", "healing_chant"}   # cantos da bardo: tocam quando ela conjura (tools/chant16.py)
 
 
 @dataclass
@@ -75,7 +77,11 @@ class SupportScene:
         self.total = t + OUTRO
         self.t = 0.0
         self.done = False
-        self.sounds = [(INTRO, "cast")] + [(eff + 0.1, b.sound) for b, (_, eff) in zip(self.beats, self.times)]
+        chant = next((b.sound for b in self.beats if b.sound in CHANTS), None)
+        if chant:                                   # canto: comeca junto com a conjuracao e cobre o efeito
+            self.sounds = [(INTRO, chant)]
+        else:
+            self.sounds = [(INTRO, "cast")] + [(eff + 0.1, b.sound) for b, (_, eff) in zip(self.beats, self.times)]
 
     # ---------- interface ----------
     @property

@@ -52,7 +52,7 @@ CONFIRM = (pygame.K_z, pygame.K_RETURN, pygame.K_SPACE)
 CANCEL = (pygame.K_x, pygame.K_ESCAPE, pygame.K_BACKSPACE)
 
 BUFF_NAME = {"attack": tr('ataque'), "defense": tr('defesa'), "agility": tr('agilidade'), "stealth": tr('critico (furtiva)'),
-             "focus": tr('foco total')}
+             "focus": tr('foco total'), "chant": tr('Cetal Ice')}
 BUFF_SHORT = {"attack": "ATQ", "defense": "DEF", "agility": "AGI", "stealth": "CRIT"}
 __all__ = ["BattleScene", "PANEL_H", "VIEW_W", "VIEW_H", "Settings"]
 
@@ -88,7 +88,7 @@ HELP = {
     Mode.ATTACK_TARGET: tr('Setas: trocar alvo  Z: atacar  X: voltar'),
     Mode.SYNC_PARTNER: tr('Cima/Baixo: parceiro  Z: confirmar  X: voltar'),
     Mode.SYNC_TARGET: tr('Setas: trocar alvo  Z: ataque sincrono!  X: voltar'),
-    Mode.SPELL_MENU: tr('Cima/Baixo: escolher  Z: confirmar  X: voltar'),
+    Mode.SPELL_MENU: tr('Cima/Baixo: magia  Esq/Dir: nivel  Z: confirmar  X: voltar'),
     Mode.SPELL_TARGET: tr('Setas: mirar  Z: lancar  X: voltar'),
     Mode.ITEM_MENU: tr('Cima/Baixo: escolher  Z: confirmar  X: voltar'),
     Mode.ITEM_TARGET: tr('Setas: trocar alvo  Z: usar  X: voltar'),
@@ -141,7 +141,8 @@ class BattleScene:
         self.menu_index = 0
         self.targets: list[BattleUnit] = []
         self.target_index = 0
-        self.spell_options: list[tuple[str, int]] = []      # (spell_id, nivel)
+        self.spell_options: list[tuple[str, int]] = []      # (spell_id, nivel maximo conhecido): 1 linha por magia
+        self.spell_levels: dict[str, int] = {}              # nivel escolhido (Esq/Dir) de cada magia do menu
         self.spell_choice: tuple[str, int] | None = None
         self.map_effects: list[list] = []          # [posicao, efeito, tempo] (vfx no mapa)
         self.spell_cells: set[Pos] = set()
@@ -183,9 +184,16 @@ class BattleScene:
         return self.unit_at(self.cursor) or self.active
 
     def castable(self, unit: BattleUnit) -> list[tuple[str, int]]:
+        """Magias usaveis agora: uma entrada por magia, com o nivel maximo conhecido (o nivel e escolhido no menu)."""
         from core.combat.techniques import usable_spells
         known = usable_spells(unit, self.catalog, known_spells(unit.character, self.catalog), self.map)
-        return [(sid, lv) for sid, max_lv in known.items() for lv in range(1, max_lv + 1)]
+        return list(known.items())
+
+    def _default_level(self, spell_id: str, max_lv: int) -> int:
+        """Nivel inicial no menu: o mais forte que da para pagar (senao o 1)."""
+        from core.combat.skill_points import can_pay
+        spell = self.catalog.get_spell(spell_id)
+        return next((lv for lv in range(max_lv, 0, -1) if can_pay(self.active, spell.level(lv).mp)), 1)
 
     def notify(self, text: str) -> None:
         self._log([text])
@@ -259,6 +267,9 @@ class BattleScene:
                 lines.append(tr('A fumaca se dissipou: {name} esta visivel de novo.', name=ts.unit.name))
             else:
                 lines.append(tr('O bonus de {get} de {name} acabou.', get=BUFF_NAME.get(stat, stat), name=ts.unit.name))
+        if getattr(ts, "cleansed", False):
+            lines.append(tr('O Cetal Ice limpa o veneno e o sangramento de {name}.', name=ts.unit.name))
+            self._popup(ts.unit, tr("CURADO"), COLORS["good"])
         if getattr(ts, "poison", 0):
             lines.append(tr('{name} sofre {poison} de dano do veneno.', name=ts.unit.name, poison=ts.poison))
             self._popup(ts.unit, f"-{ts.poison}", COLORS["bad"])
@@ -351,6 +362,8 @@ class BattleScene:
                     label = tr('No ar!')
                 elif stat == "focus":
                     label = tr('Foco Total  {turns} turnos', turns=level.turns)
+                elif stat == "chant":
+                    label = tr('Aura de cura {power}%  {turns} turnos', power=e.amount, turns=level.turns)
                 else:
                     buff = f"+{e.amount}% {BUFF_SHORT.get(stat, stat)}"
                     for extra_stat, pct in spell.extra_buffs:
@@ -516,8 +529,9 @@ class BattleScene:
                 self.mode = Mode.ATTACK_TARGET
             elif action == "magic":
                 self.spell_options = self.castable(self.active)
-                self.menu_index = next(i for i, (sp, lv) in enumerate(self.spell_options)
-                                       if self._spell_label(sp, lv)[1])
+                self.spell_levels = {sp: self._default_level(sp, mx) for sp, mx in self.spell_options}
+                self.menu_index = next(i for i, (sp, _) in enumerate(self.spell_options)
+                                       if self._spell_label(sp, self.spell_levels[sp])[1])
                 self.mode = Mode.SPELL_MENU
             elif action == "item":
                 self.menu_index = 0
@@ -632,18 +646,28 @@ class BattleScene:
             self._back_to_menu("attack")
 
     # ---- SPELL MENU ----
-    def _spell_label(self, spell_id: str, lv: int) -> tuple[str, bool]:
+    def _spell_label(self, spell_id: str, lv: int, max_lv: int = 1) -> tuple[str, bool]:
         spell = self.catalog.get_spell(spell_id)
         level = spell.level(lv)
         from core.combat.skill_points import can_pay, label
-        return (tr('{name} {lv}   {mp} {res}', name=spell.name, lv=lv, mp=level.mp, res=label(self.active)),
+        lv_txt = f"< {lv} >" if max_lv > 1 else str(lv)        # Esq/Dir troca o nivel
+        return (tr('{name} {lv}   {mp} {res}', name=spell.name, lv=lv_txt, mp=level.mp, res=label(self.active)),
                 can_pay(self.active, level.mp))
+
+    def _spell_menu_items(self) -> list[tuple[str, bool]]:
+        return [self._spell_label(sp, self.spell_levels.get(sp, 1), mx) for sp, mx in self.spell_options]
 
     def _key_spell_menu(self, key) -> None:
         if key in (pygame.K_UP, pygame.K_DOWN):
-            self._step_menu(key, [self._spell_label(sp, lv)[1] for sp, lv in self.spell_options])
+            self._step_menu(key, [ok for _, ok in self._spell_menu_items()])
+        elif key in (pygame.K_LEFT, pygame.K_RIGHT):
+            spell_id, max_lv = self.spell_options[self.menu_index]
+            step = -1 if key == pygame.K_LEFT else 1
+            self.spell_levels[spell_id] = (self.spell_levels.get(spell_id, 1) - 1 + step) % max_lv + 1
+            SFX.play("cursor")
         elif key in CONFIRM:
-            spell_id, lv = self.spell_options[self.menu_index]
+            spell_id, _ = self.spell_options[self.menu_index]
+            lv = self.spell_levels.get(spell_id, 1)
             if not self._spell_label(spell_id, lv)[1]:
                 return
             spell = self.catalog.get_spell(spell_id)
@@ -1243,7 +1267,7 @@ class BattleScene:
             fc = attack_forecast(self.active, target, self.map, self.living())
             self.hud.attack_forecast(screen, self.active, target, fc)
         elif self.mode == Mode.SPELL_MENU:
-            items = [self._spell_label(s, lv) for s, lv in self.spell_options]
+            items = self._spell_menu_items()
             self.hud.menu(screen, self._magic_label(self.active), items, self.menu_index, anchor)
         elif self.mode == Mode.SPELL_TARGET:
             self._draw_spell_preview(screen)

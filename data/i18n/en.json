@@ -1006,5 +1006,12 @@
   "Revive com {power}% HP": "Revives with {power}% HP",
   "+{power}% por {turns} turnos": "+{power}% for {turns} turns",
   "Imune a veneno ({turns} turnos)": "Poison immunity ({turns} turns)",
-  "Protege do terreno ({turns} turnos)": "Terrain protection ({turns} turns)"
+  "Protege do terreno ({turns} turnos)": "Terrain protection ({turns} turns)",
+  "Cima/Baixo: magia  Esq/Dir: nivel  Z: confirmar  X: voltar": "Up/Down: spell  Left/Right: level  Z: confirm  X: back",
+  "Rosc Catha": "Rosc Catha",
+  "Cétal Íce": "Cétal Íce",
+  "Cetal Ice": "Cétal Íce",
+  "O Cetal Ice limpa o veneno e o sangramento de {name}.": "Cétal Íce cleanses {name} of poison and bleeding.",
+  "CURADO": "CURED",
+  "Aura de cura {power}%  {turns} turnos": "Healing aura {power}%  {turns} turns"
 }

@@ -101,3 +101,22 @@ def test_plain_hit_shows_xp_and_closes_alone():
         if finished:
             break
     assert finished
+
+
+def test_spell_menu_groups_levels_and_left_right_picks_level():
+    scene, battle = _scene()
+    caster = next(u for u in battle.units if u.team == "ally" and u.character.char_class.spells)
+    battle.current = caster
+    caster.character.level = 20
+    opts = scene.castable(caster)
+    assert len({sid for sid, _ in opts}) == len(opts)                # uma linha por magia
+    sid, mx = max(opts, key=lambda o: o[1])
+    scene.spell_options = opts
+    scene.spell_levels = {s: 1 for s, _ in opts}
+    scene.menu_index = opts.index((sid, mx))
+    for _ in range(mx):                                              # Dir percorre os niveis e volta ao 1
+        scene._key_spell_menu(pygame.K_RIGHT)
+    assert scene.spell_levels[sid] == 1
+    if mx > 1:
+        scene._key_spell_menu(pygame.K_LEFT)
+        assert scene.spell_levels[sid] == mx

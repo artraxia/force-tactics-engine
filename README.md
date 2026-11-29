@@ -38,6 +38,7 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **Tela lateral com vários alvos**: técnicas e magias de área visitam cada alvo atingido, com um corte de velocidade entre eles.
 - **Resultado na tela lateral** (`presentation/result_box.py`): derrotados, ouro, itens, XP e subidas de nível aparecem na própria cena, que só fecha quando o jogador confirma.
 - **Tela lateral de suporte** (`presentation/support_scene.py`): curas, reforços e ressurreição também ganham a cena lateral, com HP enchendo, halo colorido por atributo e o caído se levantando.
+- **Cantos sintetizados** (`tools/chant16.py`): voz feminina com sílabas de sonoridade celta, harpa, bordão e eco de salão de pedra para as canções da bardo (Rosc Catha, Dança do Bardo, Cétal Íce).
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -79,7 +80,10 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   cada batalha com 5 SP e ganham 30% do dano de cada golpe que acerta (45% no crítico; ataque, golpe duplo ou
   contra-ataque), até o máximo (base da classe + nível). Técnicas: Golpe Duplo e Foco Total (Aldo), Investida e Escudo Refletor (cavalaria, com escudo), Mergulho
   Mortal (Caio), Jato d'Água e Escudo d'Água (Dora, só na água), Tiro Focado (Rica), Fúria Berserker e Fúria do
-  Norte (Borg). A Liliana ganhou a Dança do Bardo (MP).
+  Norte (Borg). A Liliana canta: **Rosc Catha** (canto de batalha, +ATQ), Dança do Bardo e **Cétal Íce** (Nv 15:
+  por 4 turnos a aura dela cura 15% do HP e limpa veneno e sangramento de quem está a até 2 casas), com cantos de voz
+  feminina sintetizados em `tools/chant16.py`.
+- **Menu de magias agrupado**: uma linha por magia; **Esq/Dir** escolhe o nível (abre no mais forte que dá para pagar).
 - Ataques e magias de dano abrem a **tela de batalha lateral** (**Z** pula, **A** liga/desliga). Técnicas e magias
   de área mostram cada alvo atingido, com um corte de velocidade entre eles.
   No fim, a cena para com o resultado (derrotados, ouro e itens, XP, subidas de nível): espera **Z** quando alguém

@@ -43,6 +43,7 @@ class TurnStart:
     gear_mp: int = 0          # MP recuperado pelo equipamento
     stunned: bool = False     # atordoado (Chuva e Carga): perde este turno
     puppet_end: bool = False  # marionete do Pacto dos Ossos desabou neste turno (ver Battle.events)
+    cleansed: bool = False    # Cetal Ice da bardo: veneno e sangramento removidos neste turno
 
 
 class Battle:
@@ -253,6 +254,7 @@ class Battle:
             pb["pct"] -= 1
         regen = self._apply_terrain_regen(self.current)
         hazard = self._apply_terrain_hazard(self.current)
+        cleansed = self._chant_cleanse(self.current)
         aura = self._apply_heal_aura(self.current)
         from core.combat.buffs import buff_pct, tick
         stunned = bool(buff_pct(self.current, "stun"))
@@ -268,7 +270,7 @@ class Battle:
         ended = tuple(tick(self.current))
         gear_hp, gear_mp = self._apply_gear_regen(self.current)
         ts = TurnStart(self.current, self.round, new_round, regen, hazard, aura, self._apply_bleed(self.current) + cut, ended,
-                       venom, gear_hp, gear_mp, stunned)
+                       venom, gear_hp, gear_mp, stunned, cleansed=cleansed)
         self._track_fallen()
         return ts
 
@@ -302,9 +304,29 @@ class Battle:
         dmg = min(best, unit.character.hp - 1)
         return unit.character.take_damage(dmg) if dmg > 0 else 0
 
+    CHANT_RADIUS = 2
+
+    def _chanters(self, unit: BattleUnit) -> list:
+        """Bardos aliados (ou a propria) com o Cetal Ice ativo a ate CHANT_RADIUS casas."""
+        from core.combat.buffs import buff_pct
+        return [u for u in self.units if u.is_alive and u.team == unit.team and buff_pct(u, "chant")
+                and abs(u.pos[0] - unit.pos[0]) + abs(u.pos[1] - unit.pos[1]) <= self.CHANT_RADIUS]
+
+    def _chant_cleanse(self, unit: BattleUnit) -> bool:
+        """Cetal Ice: tira veneno e sangramento antes de fazerem efeito neste turno."""
+        if not self._chanters(unit):
+            return False
+        bad = [b for b in unit.buffs if b["stat"] in ("poison", "bleed")]
+        unit.buffs[:] = [b for b in unit.buffs if b not in bad]
+        return bool(bad)
+
     def _apply_heal_aura(self, unit: BattleUnit) -> int:
-        """Clerigos (heal_aura) curam aliados a ate N casas no inicio do turno deles; vale a maior aura."""
+        """Clerigos (heal_aura) curam aliados a ate N casas no inicio do turno deles; vale a maior aura.
+        Com o Cetal Ice ativo, a aura da bardo cura X% do HP maximo (inclusive a propria bardo)."""
         best = 0
+        from core.combat.buffs import buff_pct
+        for u in self._chanters(unit):
+            best = max(best, math.ceil(unit.character.stats.max_hp * buff_pct(u, "chant") / 100))
         for u in self.units:
             aura = u.character.char_class.heal_aura
             if aura and u is not unit and u.is_alive and u.team == unit.team:
