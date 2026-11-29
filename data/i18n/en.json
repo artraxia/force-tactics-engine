@@ -1001,5 +1001,10 @@
   "No ar!": "Airborne!",
   "Foco Total  {turns} turnos": "Full Focus  {turns} turns",
   "{buff}  {turns} turnos": "{buff}  {turns} turns",
-  "{name} usa {item_name}!": "{name} uses {item_name}!"
+  "{name} usa {item_name}!": "{name} uses {item_name}!",
+  "+{power} HP e MP": "+{power} HP and MP",
+  "Revive com {power}% HP": "Revives with {power}% HP",
+  "+{power}% por {turns} turnos": "+{power}% for {turns} turns",
+  "Imune a veneno ({turns} turnos)": "Poison immunity ({turns} turns)",
+  "Protege do terreno ({turns} turnos)": "Terrain protection ({turns} turns)"
 }

@@ -429,6 +429,12 @@ class TownScene:
                 label = tr('+{power} HP', power=item.power)
             elif item.kind == "heal_mp":
                 label = tr('+{power} MP', power=item.power)
+            elif item.kind != "boost" or not item.attribute:   # Fenix, antidoto, tonico...: so o efeito
+                label = {"heal_all": tr('+{power} HP e MP', power=item.power),
+                         "revive": tr('Revive com {power}% HP', power=item.power),
+                         "buff": tr('+{power}% por {turns} turnos', power=item.power, turns=item.turns),
+                         "cure": tr('Imune a veneno ({turns} turnos)', turns=item.turns),
+                         "ward": tr('Protege do terreno ({turns} turnos)', turns=item.turns)}.get(item.kind, item.name)
             else:     # boost permanente: mostra no status derivado (ex.: FOR -> ATQ)
                 from core.characters.attributes import parse_attributes
                 stat, d = _main_change(leader.stats, leader.preview_stats(extra=parse_attributes({item.attribute: item.power})),
