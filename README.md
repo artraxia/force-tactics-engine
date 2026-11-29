@@ -37,6 +37,7 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **XP compartilhada** (`core/combat/experience.py`): o bônus de abate é repartido entre todos que causaram dano (25% para o golpe final, 75% pela proporção do dano); curas e ressurreição rendem XP proporcional ao HP recuperado.
 - **Tela lateral com vários alvos**: técnicas e magias de área visitam cada alvo atingido, com um corte de velocidade entre eles.
 - **Resultado na tela lateral** (`presentation/result_box.py`): derrotados, ouro, itens, XP e subidas de nível aparecem na própria cena, que só fecha quando o jogador confirma.
+- **Tela lateral de suporte** (`presentation/support_scene.py`): curas, reforços e ressurreição também ganham a cena lateral, com HP enchendo, halo colorido por atributo e o caído se levantando.
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -83,6 +84,8 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   de área mostram cada alvo atingido, com um corte de velocidade entre eles.
   No fim, a cena para com o resultado (derrotados, ouro e itens, XP, subidas de nível): espera **Z** quando alguém
   cai, sobe de nível ou há espólio; num golpe comum, mostra o XP e fecha sozinha.
+  Curas, reforços e ressurreição (e a Pena da Fênix) também abrem a tela lateral: o aliado fica de frente para quem
+  conjura (em si mesmo, só o conjurador, no centro), com a barra de HP enchendo ou o halo do reforço.
 - **XP**: cada golpe rende XP pelo dano causado. O bônus de abate é repartido: 25% para quem dá o golpe final e 75%
   entre todos que causaram dano ao inimigo, pela proporção do dano (queda por marionete ou terreno: 100% pelo dano).
   Curas rendem 5 + 30 × (HP curado ÷ HP máximo do aliado); ressuscitar rende 30 + a mesma parte.

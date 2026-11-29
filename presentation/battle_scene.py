@@ -324,6 +324,54 @@ class BattleScene:
                 cutscene.play_summary()
             finish()
 
+    def _support_scene(self, caster: BattleUnit, outcome: SpellOutcome):
+        """Tela lateral de cura, reforco e ressurreicao (presentation/support_scene.py)."""
+        if outcome.kind not in ("heal", "buff", "revive") or not outcome.effects:
+            return None
+        from presentation.support_scene import SupportBeat, SupportScene
+        spell = self.catalog.get_spell(outcome.spell_id)
+        level = spell.level(outcome.spell_level)
+        effect_vfx = vfx.SPELL_VFX.get(outcome.spell_id)
+        beats = []
+        for e in outcome.effects:
+            hp_after = e.target.character.hp
+            if outcome.kind == "revive":
+                beats.append(SupportBeat(e.target, "revive", 0, hp_after, tr('Volta a luta! +{amount}', amount=e.amount),
+                                         COLORS["good"], "revive", sound="level_up"))
+            elif outcome.kind == "heal":
+                beats.append(SupportBeat(e.target, "heal", hp_after - e.amount, hp_after, f"+{e.amount}", COLORS["good"],
+                                         effect_vfx or "heal", sound=SPELL_SOUND.get(outcome.spell_id, "heal")))
+            else:
+                stat = spell.buff_stat
+                if stat == "stealth":
+                    label = tr('Furtiva  {turns} turnos', turns=level.turns)
+                elif stat == "reflect":
+                    label = tr('Reflete {power}%  {turns} turnos', power=e.amount, turns=level.turns)
+                elif stat == "flight":
+                    label = tr('No ar!')
+                elif stat == "focus":
+                    label = tr('Foco Total  {turns} turnos', turns=level.turns)
+                else:
+                    buff = f"+{e.amount}% {BUFF_SHORT.get(stat, stat)}"
+                    for extra_stat, pct in spell.extra_buffs:
+                        buff += f" {pct:+d}% {BUFF_SHORT.get(extra_stat, extra_stat)}"
+                    if level.mov:
+                        buff += f" +{level.mov} MOV"
+                    label = tr('{buff}  {turns} turnos', buff=buff, turns=level.turns)
+                beats.append(SupportBeat(e.target, "buff", hp_after, hp_after, label, COLORS["good"],
+                                         effect_vfx if effect_vfx in ("heal", "smoke") else None, stat,
+                                         sound=SPELL_SOUND.get(outcome.spell_id, "cast")))
+        title = f"{caster.name}: {outcome.spell_name} {outcome.spell_level}!"
+        return SupportScene(self._screen_size(), self.hud, self.sprites, self.map, caster, beats, title)
+
+    def _phoenix_scene(self, user: BattleUnit, outcome):
+        from presentation.support_scene import SupportBeat, SupportScene
+        t = outcome.target
+        beat = SupportBeat(t, "revive", 0, t.character.hp, tr('Volta a luta! +{amount}', amount=outcome.amount),
+                           COLORS["good"], "revive", sound="level_up")
+        return SupportScene(self._screen_size(), self.hud, self.sprites, self.map, user, [beat],
+                            tr('{name} usa {item_name}!', name=user.name, item_name=outcome.item_name))
+
     def _results_at(self) -> float:
         """Instante da tela lateral em que a cena para e o resultado aparece (antes do derrotado sumir)."""
         cs = self.cutscene
@@ -652,7 +700,7 @@ class BattleScene:
                 caster = self.active
                 outcome = self.battle.cast(spell_id, lv, self.cursor)
                 self._show_spell(caster, outcome)
-                self._end_turn()
+                self._play(self._support_scene(caster, outcome), self._end_turn)
                 return
             if self.catalog.get_spell(spell_id).kind == "heal" and all(
                     t.character.hp >= t.character.stats.max_hp for t in targets):
@@ -662,7 +710,7 @@ class BattleScene:
             outcome = self.battle.cast(spell_id, lv, self.cursor)
             self._show_spell(caster, outcome)
             self._play(BattleCutscene.from_spell(self._screen_size(), self.hud, self.sprites, self.map,
-                                                 outcome, caster), self._end_turn)
+                                                 outcome, caster) or self._support_scene(caster, outcome), self._end_turn)
         elif key in CANCEL:
             self.cursor = self.active.pos
             self.mode = Mode.SPELL_MENU
@@ -711,7 +759,12 @@ class BattleScene:
             if not self._item_useful(item_id, target):
                 self._log([tr('{name} nao precisa disso agora.', name=target.name)])
                 return
-            self._show_item(self.active, self.battle.use_item(self.item_slot, target))
+            user = self.active
+            outcome = self.battle.use_item(self.item_slot, target)
+            self._show_item(user, outcome)
+            if outcome.kind == "revive":                 # Pena da Fenix: tela lateral da ressurreicao
+                self._play(self._phoenix_scene(user, outcome), self._end_turn)
+                return
             if self._level_up_sfx:
                 self._level_up_sfx = False
                 SFX.play("level_up")
@@ -815,9 +868,10 @@ class BattleScene:
     def _show_spell(self, caster: BattleUnit, outcome: SpellOutcome) -> list[str]:
         self._map_vfx(outcome)
         lines = [tr('{name} usa {spell_name} {spell_level}!  (-{mp_spent} {res})', name=caster.name, spell_name=outcome.spell_name, spell_level=outcome.spell_level, mp_spent=outcome.mp_spent, res=outcome.resource)]
-        if outcome.kind == "buff":
+        quiet = self.settings.animations          # com a tela lateral, o som sai na propria cena
+        if outcome.kind == "buff" and not quiet:
             SFX.play(SPELL_SOUND.get(outcome.spell_id, "cast"))
-        if outcome.kind in ("heal", "revive"):
+        if outcome.kind in ("heal", "revive") and not quiet:
             SFX.play("level_up" if outcome.kind == "revive" else SPELL_SOUND.get(outcome.spell_id, "heal"))
         for e in outcome.effects:
             if outcome.kind == "revive":
@@ -896,9 +950,14 @@ class BattleScene:
                   "ward": tr('fica protegido do terreno (brejo, lava) por {turns} turnos', turns=turns),
                   "revive": tr('volta a lutar com {amount} HP!', amount=outcome.amount)}.get(outcome.kind, "")
         color = COLORS["mp"] if outcome.kind == "heal_mp" else COLORS["good"]
-        SFX.play({"boost": "cast", "buff": "cast", "revive": "level_up"}.get(outcome.kind, "heal"))
+        if not (outcome.kind == "revive" and self.settings.animations):     # a Fenix toca o som na tela lateral
+            SFX.play({"boost": "cast", "buff": "cast", "revive": "level_up"}.get(outcome.kind, "heal"))
         popup = {"buff": f"+{outcome.amount}%", "cure": tr("IMUNE"), "ward": tr("PROTEGIDO")}.get(outcome.kind, f"+{outcome.amount}")
         self._popup(t, popup, color)
+        if outcome.kind == "revive":
+            self._log([tr('{name} usa {item_name}.', name=user.name, item_name=outcome.item_name), f"{t.name} {effect}."]
+                      + self._stage_results(outcome, []))
+            return
         self._log([tr('{name} usa {item_name}.', name=user.name, item_name=outcome.item_name), f"{t.name} {effect}."] + self._level_lines(outcome))
 
     def _debug_give_xp(self) -> None:
@@ -1017,7 +1076,7 @@ class BattleScene:
         elif isinstance(outcome, SpellOutcome):
             lines = self._show_spell(attacker, outcome)
             cutscene = BattleCutscene.from_spell(self._screen_size(), self.hud, self.sprites, self.map,
-                                                 outcome, attacker)
+                                                 outcome, attacker) or self._support_scene(attacker, outcome)
         else:
             lines = []
 

@@ -994,5 +994,12 @@
   "{name} ergue o escudo: devolve {amount}% do dano de golpes fisicos por {turns} turnos.": "{name} raises the shield: returns {amount}% of physical damage for {turns} turns.",
   "Devolve {power}% do dano fisico recebido ({turns} turnos)": "Returns {power}% of physical damage taken ({turns} turns)",
   "  dividido por {n}": "  split among {n}",
-  "+{gold} de ouro": "+{gold} gold"
+  "+{gold} de ouro": "+{gold} gold",
+  "Volta a luta! +{amount}": "Back in the fight! +{amount}",
+  "Furtiva  {turns} turnos": "Stealth  {turns} turns",
+  "Reflete {power}%  {turns} turnos": "Reflects {power}%  {turns} turns",
+  "No ar!": "Airborne!",
+  "Foco Total  {turns} turnos": "Full Focus  {turns} turns",
+  "{buff}  {turns} turnos": "{buff}  {turns} turns",
+  "{name} usa {item_name}!": "{name} uses {item_name}!"
 }
