@@ -430,11 +430,7 @@ class TownScene:
             elif item.kind == "heal_mp":
                 label = tr('+{power} MP', power=item.power)
             elif item.kind != "boost" or not item.attribute:   # Fenix, antidoto, tonico...: so o efeito
-                label = {"heal_all": tr('+{power} HP e MP', power=item.power),
-                         "revive": tr('Revive com {power}% HP', power=item.power),
-                         "buff": tr('+{power}% por {turns} turnos', power=item.power, turns=item.turns),
-                         "cure": tr('Imune a veneno ({turns} turnos)', turns=item.turns),
-                         "ward": tr('Protege do terreno ({turns} turnos)', turns=item.turns)}.get(item.kind, item.name)
+                label = consumable_effect(item)
             else:     # boost permanente: mostra no status derivado (ex.: FOR -> ATQ)
                 from core.characters.attributes import parse_attributes
                 stat, d = _main_change(leader.stats, leader.preview_stats(extra=parse_attributes({item.attribute: item.power})),
@@ -647,12 +643,22 @@ class TownScene:
                               self.hud.small, gold)
         elif ref.kind == "consumable":
             c = self.catalog.get_consumable(ref.id)
-            eff = {"heal_hp": tr('recupera {power} HP', power=c.power), "heal_mp": tr('recupera {power} MP', power=c.power),
-                   "boost": tr('+{power} {attribute} permanente', power=c.power, attribute=c.attribute)}[c.kind]
+            eff = consumable_effect(c)
             self.hud.text(screen, eff, (panel.x + 12, y), self.hud.small)
         else:
             m = self.catalog.get_material(ref.id)
             self.hud.text(screen, tr('Material de forja ({rarity})', rarity=m.rarity), (panel.x + 12, y), self.hud.small)
+
+
+def consumable_effect(c) -> str:
+    """Efeito de um consumivel em uma linha (loja e detalhes). Todo tipo de item tem texto: nunca trava."""
+    return {"heal_hp": tr('recupera {power} HP', power=c.power), "heal_mp": tr('recupera {power} MP', power=c.power),
+            "boost": tr('+{power} {attribute} permanente', power=c.power, attribute=c.attribute),
+            "heal_all": tr('+{power} HP e MP', power=c.power),
+            "revive": tr('Revive com {power}% HP', power=c.power),
+            "buff": tr('+{power}% por {turns} turnos', power=c.power, turns=c.turns),
+            "cure": tr('Imune a veneno ({turns} turnos)', turns=c.turns),
+            "ward": tr('Protege do terreno ({turns} turnos)', turns=c.turns)}.get(c.kind, c.name)
 
 
 COMBAT_STATS = (("attack", tr("ATQ")), ("defense", "DEF"), ("magic_power", "MAG"), ("max_hp", "HP"), ("max_mp", "MP"),

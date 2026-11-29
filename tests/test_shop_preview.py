@@ -26,9 +26,11 @@ def test_every_consumable_and_shop_item_previews():
     town = TownScene(state, defn, catalog, SpriteBank(ROOT / "assets/sprites"), (640, 604))
     screen = pygame.Surface((640, 604))
     box = pygame.Rect(10, 10, 300, 400)
+    town.tab = 0                                  # aba da loja: o detalhe recebe o proprio ItemRef
 
-    class Ref:
-        def __init__(self, kind, id_):
-            self.kind, self.id = kind, id_
+    from core.town.inventory import ItemRef as Ref
+    from presentation.town_scene import consumable_effect
     for cid in catalog.consumables:
         assert town._draw_shop_preview(screen, box, Ref("consumable", cid))
+        town._draw_item_details(screen, box, Ref("consumable", cid))       # painel de detalhes tambem
+        assert consumable_effect(catalog.get_consumable(cid))
