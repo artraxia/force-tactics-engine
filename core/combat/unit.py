@@ -13,6 +13,7 @@ class BattleUnit:
     pos: Pos
     team: str  # "ally" | "enemy"
     buffs: list = field(default_factory=list)   # bonus temporarios (core/combat/buffs.py)
+    sp: int = 0          # pontos de tecnica (core/combat/skill_points.py): comecam zerados a cada batalha
 
     @property
     def name(self) -> str:
@@ -21,8 +22,8 @@ class BattleUnit:
     @property
     def move_points(self) -> int:
         from core.combat.weapon_fx import fx
-        from core.combat.stealth import mov_bonus
-        return self.character.stats.mov + int(fx(self, "mov")) + mov_bonus(self)
+        from core.combat.buffs import buff_mov
+        return self.character.stats.mov + int(fx(self, "mov")) + buff_mov(self)
 
     @property
     def movement(self) -> MovementType:

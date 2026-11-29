@@ -8,6 +8,7 @@ A IA e deterministica (nao usa sorteio) para ser previsivel e testavel.
 """
 from __future__ import annotations
 
+from core.combat.skill_points import can_pay
 from core.combat.stealth import hidden_from, is_hidden
 
 from collections.abc import Iterator
@@ -98,15 +99,18 @@ def _spell_score(unit, spell, level, center, battle_map, units) -> float:
     score = -MP_WEIGHT * level.mp
     if spell.kind == "damage":
         total = 0
+        from core.combat.techniques import expected_factor
+        factor = expected_factor(spell)           # Golpe Duplo, critico sorteado
         for t in affected:
-            dmg = spell_damage(unit, t, level, battle_map, spell.id, spell)
+            dmg = round(spell_damage(unit, t, level, battle_map, spell.id, spell) * factor)
             total += min(dmg, t.character.hp)
             score += min(dmg, t.character.hp)
             if dmg >= t.character.hp:
                 score += KILL_BONUS
             elif spell.stun:                  # atordoar vale como o dano que o alvo deixaria de causar
                 from core.combat.techniques import stun_turns
-                score += 0.5 * t.character.stats.attack * stun_turns(spell, t)
+                odds = spell.crit_chance / 100 if spell.stun_on_crit else 1.0
+                score += 0.5 * t.character.stats.attack * stun_turns(spell, t) * odds
             if spell.puppet and dmg >= t.character.hp:     # Pacto dos Ossos: a vitima luta pelo grupo 3 turnos
                 from core.combat.techniques import is_boss
                 if not is_boss(t):
@@ -157,9 +161,21 @@ def _smoke_score(unit, level, danger_here, battle_map, units) -> float:
     return score - 0.3 * _threat(unit, battle_map, units)       # unit esta no destino (dentro de _at)
 
 
+FLIGHT_HP_SHARE = 0.75     # chefe voador levanta voo (2a fase) quando o HP cai a esta fracao
+
+
+def _flight_score(unit, battle_map, units) -> float:
+    """Voar (chefes): comecam no chao e levantam voo quando ficam feridos; a acao vira prioridade."""
+    ch = unit.character
+    if ch.hp > ch.stats.max_hp * FLIGHT_HP_SHARE:
+        return float("-inf")
+    return KILL_BONUS * 10
+
+
 def _best_action_at(unit: BattleUnit, dest: Pos, battle_map: BattleMap, units: list[BattleUnit],
                     catalog: GameCatalog, spells: dict[str, int]) -> AIPlan | None:
     best: AIPlan | None = None
+    unit_origin = unit.pos
     danger_here = None                     # perigo na casa de onde a unidade sai (bomba de fumaca = fuga)
     if any(catalog.get_spell(sid).buff_stat == "stealth" for sid in spells) and not is_hidden(unit) and not NO_SMOKE:
         danger_here = _threat(unit, battle_map, units)
@@ -177,20 +193,31 @@ def _best_action_at(unit: BattleUnit, dest: Pos, battle_map: BattleMap, units: l
                     continue
                 for lv in range(max_lv, 0, -1):
                     level = spell.level(lv)
-                    if level.mp > unit.character.mp:
+                    if not can_pay(unit, level.mp):
                         continue
                     s = _smoke_score(unit, level, danger_here, battle_map, units)
                     if s > float("-inf") and (best is None or s > best.score):
                         best = AIPlan(unit, dest, action="spell", spell=(spell_id, lv), spell_target=dest, score=s)
                     break
                 continue
+            if spell.kind == "buff" and spell.buff_stat == "flight":     # chefe voador: levanta voo
+                from core.combat.flight import airborne
+                level = spell.level(max_lv)
+                if airborne(unit) or not can_pay(unit, level.mp) or dest != unit_origin:
+                    continue
+                s = _flight_score(unit, battle_map, units)
+                if s > float("-inf") and (best is None or s > best.score):
+                    best = AIPlan(unit, dest, action="spell", spell=(spell_id, max_lv), spell_target=dest, score=s)
+                continue
             if spell.kind in ("revive", "buff"):   # ressurreicao / cancoes: so o jogador decide
                 continue
             for lv in range(1, max_lv + 1):
                 level = spell.level(lv)
-                if level.mp > unit.character.mp:
+                if not can_pay(unit, level.mp):
                     continue
-                from core.combat.techniques import spell_range
+                from core.combat.techniques import spell_range, terrain_ok
+                if not terrain_ok(unit, spell, battle_map):       # Jato d'Agua: so da agua (unit esta no destino)
+                    break
                 lo, hi = spell_range(unit, spell, level)
                 for center in cells_in_range(battle_map, dest, lo, hi):
                     s = _spell_score(unit, spell, level, center, battle_map, units)

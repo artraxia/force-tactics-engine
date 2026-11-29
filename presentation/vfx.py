@@ -440,7 +440,7 @@ def frame(kind: str, index: int, scale: int = 2, flip: bool = False) -> pygame.S
 
 
 # magia -> efeito
-SPELL_VFX = {"holy": "holy", "protect": "heal", "blaze": "fire", "dragon_fire": "fire", "freeze": "ice", "bolt": "bolt", "sandstorm": "bolt",
+SPELL_VFX = {"water_jet": "ice", "holy": "holy", "protect": "heal", "blaze": "fire", "dragon_fire": "fire", "freeze": "ice", "bolt": "bolt", "sandstorm": "bolt",
              "drain": "drain", "miasma": "drain", "thorns": "drain", "heal": "heal", "aura": "heal",
              "revive": "revive", "kiai": "ki_burst", "song": "heal", "smoke_bomb": "smoke"}
 TECH_VFX = {"seiken": "shock", "mawashi_geri": "kick_arc"}    # tecnicas de golpe: efeito no impacto

@@ -1,5 +1,5 @@
 {
-  "_doc": "Atributos: FOR DES INT SOR CAR CON DEF. growth = % de chance de +1 por level (>100 garante +1 e o resto e chance). hp_growth/mp_growth = [min, max] ganho por level. mov_bonus_cap = teto do bonus de MOV vindo de DES+CON. promotion_bonus vale ao promover PARA esta classe. spells = {magia: {nivel_da_magia: nivel_do_personagem}}; magias de classes anteriores sao mantidas apos a promocao. affinity: {terrains, radius, hp_regen_pct, attack_pct, mov_pct, magic_pct} = bonus quando a unidade esta sobre (ou a <= radius casas de) um desses terrenos; a regeneracao vale no lugar da do terreno se for maior. weapon_only: {tipo: [armas]} restringe um tipo liberado a armas especificas (ex.: ladino usa arco, mas so o curto). heal_aura: {radius, hp} = aliados (exceto o proprio) a ate radius casas recuperam hp no inicio do turno deles (nao acumula entre curandeiros). offhand_weapons: tipos de arma de uma mao que a classe pode segurar na mao secundaria (2 armas); 2a arma soma 50% do ataque e 100% da magia dela. low_hp_crit: {below_pct, min_bonus, max_bonus} = abaixo de below_pct% de HP o critico sobe de min a max (proporcional). bleed_aura: {radius, hp} = inimigos a ate radius casas perdem hp no inicio do turno deles (nao mata). song_aura: {radius, def_pct, agi_pct} = aliados a ate radius casas ganham +% de DEF e de agilidade (bardos; nao acumula). one_handed: tipos de arma que a classe usa com uma mao (bardo: arco curto + adaga).",
+  "_doc": "Atributos: FOR DES INT SOR CAR CON DEF. growth = % de chance de +1 por level (>100 garante +1 e o resto e chance). hp_growth/mp_growth = [min, max] ganho por level. mov_bonus_cap = teto do bonus de MOV vindo de DES+CON. promotion_bonus vale ao promover PARA esta classe. spells = {magia: {nivel_da_magia: nivel_do_personagem}}; magias de classes anteriores sao mantidas apos a promocao. affinity: {terrains, radius, hp_regen_pct, attack_pct, mov_pct, magic_pct} = bonus quando a unidade esta sobre (ou a <= radius casas de) um desses terrenos; a regeneracao vale no lugar da do terreno se for maior. weapon_only: {tipo: [armas]} restringe um tipo liberado a armas especificas (ex.: ladino usa arco, mas so o curto). heal_aura: {radius, hp} = aliados (exceto o proprio) a ate radius casas recuperam hp no inicio do turno deles (nao acumula entre curandeiros). offhand_weapons: tipos de arma de uma mao que a classe pode segurar na mao secundaria (2 armas); 2a arma soma 50% do ataque e 100% da magia dela. low_hp_crit: {below_pct, min_bonus, max_bonus} = abaixo de below_pct% de HP o critico sobe de min a max (proporcional). bleed_aura: {radius, hp} = inimigos a ate radius casas perdem hp no inicio do turno deles (nao mata). song_aura: {radius, def_pct, agi_pct} = aliados a ate radius casas ganham +% de DEF e de agilidade (bardos; nao acumula). one_handed: tipos de arma que a classe usa com uma mao (bardo: arco curto + adaga). sp = classes de combate sem MP: usam SP (pontos de tecnica, ganhos ao acertar golpes; maximo = sp + nivel; zera a cada batalha) para pagar as tecnicas.",
   "classes": {
     "warrior": {
       "name": "Guerreiro",
@@ -41,7 +41,16 @@
       },
       "max_level": 40,
       "promotes_to": "gladiator",
-      "promotion_level": 20
+      "promotion_level": 20,
+      "sp": 10,
+      "spells": {
+        "double_strike": {
+          "1": 6
+        },
+        "full_focus": {
+          "1": 12
+        }
+      }
     },
     "gladiator": {
       "name": "Gladiador",
@@ -87,7 +96,16 @@
         "CON": 2,
         "DEF": 2
       },
-      "promotion_bonus_hp": 5
+      "promotion_bonus_hp": 5,
+      "sp": 20,
+      "spells": {
+        "double_strike": {
+          "1": 1
+        },
+        "full_focus": {
+          "1": 1
+        }
+      }
     },
     "barbarian": {
       "name": "Barbaro",
@@ -128,7 +146,16 @@
       },
       "max_level": 40,
       "promotes_to": "berserker",
-      "promotion_level": 20
+      "promotion_level": 20,
+      "sp": 10,
+      "spells": {
+        "berserk": {
+          "1": 6
+        },
+        "north_fury": {
+          "1": 12
+        }
+      }
     },
     "berserker": {
       "name": "Berserker",
@@ -178,6 +205,15 @@
         "below_pct": 30,
         "min_bonus": 15,
         "max_bonus": 35
+      },
+      "sp": 20,
+      "spells": {
+        "berserk": {
+          "1": 1
+        },
+        "north_fury": {
+          "1": 1
+        }
       }
     },
     "knight": {
@@ -219,7 +255,16 @@
       },
       "max_level": 40,
       "promotes_to": "paladin",
-      "promotion_level": 20
+      "promotion_level": 20,
+      "sp": 10,
+      "spells": {
+        "charge": {
+          "1": 7
+        },
+        "shield_reflect": {
+          "1": 12
+        }
+      }
     },
     "paladin": {
       "name": "Paladino",
@@ -266,7 +311,16 @@
         "CON": 2,
         "DEF": 2
       },
-      "promotion_bonus_hp": 4
+      "promotion_bonus_hp": 4,
+      "sp": 20,
+      "spells": {
+        "charge": {
+          "1": 1
+        },
+        "shield_reflect": {
+          "1": 1
+        }
+      }
     },
     "archer": {
       "name": "Arqueiro",
@@ -306,7 +360,13 @@
       },
       "max_level": 40,
       "promotes_to": "sniper",
-      "promotion_level": 20
+      "promotion_level": 20,
+      "sp": 10,
+      "spells": {
+        "precise_shot": {
+          "1": 8
+        }
+      }
     },
     "sniper": {
       "name": "Atirador",
@@ -351,7 +411,13 @@
         "DES": 3,
         "SOR": 2
       },
-      "promotion_bonus_hp": 3
+      "promotion_bonus_hp": 3,
+      "sp": 20,
+      "spells": {
+        "precise_shot": {
+          "1": 1
+        }
+      }
     },
     "mage": {
       "name": "Mago",
@@ -662,7 +728,13 @@
       },
       "max_level": 40,
       "promotes_to": "sky_lord",
-      "promotion_level": 20
+      "promotion_level": 20,
+      "sp": 10,
+      "spells": {
+        "death_dive": {
+          "1": 6
+        }
+      }
     },
     "sky_lord": {
       "name": "Senhor dos Ceus",
@@ -707,7 +779,13 @@
         "DES": 2,
         "DEF": 2
       },
-      "promotion_bonus_hp": 4
+      "promotion_bonus_hp": 4,
+      "sp": 20,
+      "spells": {
+        "death_dive": {
+          "1": 1
+        }
+      }
     },
     "merman": {
       "name": "Tritao",
@@ -757,6 +835,15 @@
         "hp_regen_pct": 13,
         "attack_pct": 15,
         "mov_pct": 15
+      },
+      "sp": 10,
+      "spells": {
+        "water_jet": {
+          "1": 5
+        },
+        "water_shield": {
+          "1": 10
+        }
       }
     },
     "tide_lord": {
@@ -812,6 +899,15 @@
         "hp_regen_pct": 13,
         "attack_pct": 15,
         "mov_pct": 15
+      },
+      "sp": 20,
+      "spells": {
+        "water_jet": {
+          "1": 1
+        },
+        "water_shield": {
+          "1": 1
+        }
       }
     },
     "goblin": {
@@ -1173,6 +1269,9 @@
         },
         "bleeding_shot": {
           "1": 10
+        },
+        "bard_dance": {
+          "1": 7
         }
       },
       "heal_aura": {
@@ -1251,6 +1350,9 @@
         "bleeding_shot": {
           "1": 1,
           "2": 8
+        },
+        "bard_dance": {
+          "1": 1
         }
       },
       "heal_aura": {
@@ -2921,6 +3023,9 @@
       "max_level": 99,
       "spells": {
         "dragon_fire": {
+          "1": 1
+        },
+        "take_flight": {
           "1": 1
         }
       },

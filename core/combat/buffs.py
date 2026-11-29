@@ -6,6 +6,9 @@
   Nao acumula entre bardos (vale a maior); o proprio bardo nao recebe a propria aura.
 
 Atributos: "attack", "defense", "agility" (agilidade: ataque duplo, contra-ataque e esquiva).
+Um buff pode ter "mov" (casas a mais de movimento) e pct negativo (Furia Berserker: -20% de defesa).
+"focus" (Foco Total): o proximo ataque fisico recebido e esquivado e respondido com contra-ataque.
+"reflect" (Escudo Refletor): cada golpe fisico recebido devolve pct% do dano ao atacante (nao mata).
 """
 from __future__ import annotations
 
@@ -19,7 +22,7 @@ STATS = ("attack", "defense", "agility")
 def add_buff(unit: BattleUnit, stat: str, pct: int, turns: int, **extra) -> None:
     """Aplica (ou renova) um bonus. Mesmo atributo: fica o maior % e a maior duracao.
     extra: campos adicionais (ex.: mov da furtividade), tambem ficam com o maior valor."""
-    if stat not in STATS and stat not in ("poison", "immune", "ward", "stun", "stealth", "bleed"):
+    if stat not in STATS and stat not in ("poison", "immune", "ward", "stun", "stealth", "bleed", "focus", "flight", "reflect"):
         raise ValueError(f"atributo de buff desconhecido: {stat!r}")
     for b in unit.buffs:
         if b["stat"] == stat:
@@ -44,6 +47,11 @@ def tick(unit: BattleUnit) -> list[str]:
 
 def buff_pct(unit: BattleUnit, stat: str) -> int:
     return max((b["pct"] for b in unit.buffs if b["stat"] == stat), default=0)
+
+
+def buff_mov(unit: BattleUnit) -> int:
+    """Casas de movimento a mais vindas de buffs (fumaca, Danca do Bardo): vale a maior."""
+    return max((b.get("mov", 0) for b in unit.buffs), default=0)
 
 
 def song_aura_pct(unit: BattleUnit, units: Iterable[BattleUnit] | None, stat: str) -> int:

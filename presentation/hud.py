@@ -43,6 +43,7 @@ COLORS = {
     "crit": (255, 200, 60),
     "hp": (90, 200, 90),
     "mp": (90, 140, 230),
+    "sp": (232, 150, 40),      # ambar: SP das classes de combate
     "bar_bg": (60, 60, 70),
 }
 
@@ -107,7 +108,12 @@ class Hud:
             self.text(screen, tr('{name}  -  {name2} Nv {level}', name=ch.name, name2=ch.char_class.name, level=ch.level)[:28], (x1, y0))
             self.text(screen, tr('HP {hp}/{max_hp}', hp=ch.hp, max_hp=st.max_hp), (x1, y0 + 22))
             self.bar(screen, pygame.Rect(x1 + 100, y0 + 26, 90, 8), ch.hp / max(1, st.max_hp), COLORS["hp"])
-            if st.max_mp:
+            from core.combat.skill_points import max_sp, uses_sp
+            if uses_sp(unit):                       # classes de combate: SP enche ao acertar golpes
+                top = max_sp(unit)
+                self.text(screen, tr('SP {sp}/{max_sp}', sp=unit.sp, max_sp=top), (x1, y0 + 44))
+                self.bar(screen, pygame.Rect(x1 + 100, y0 + 48, 90, 8), unit.sp / max(1, top), COLORS["sp"])
+            elif st.max_mp:
                 self.text(screen, tr('MP {mp}/{max_mp}', mp=ch.mp, max_mp=st.max_mp), (x1, y0 + 44))
                 self.bar(screen, pygame.Rect(x1 + 100, y0 + 48, 90, 8), ch.mp / st.max_mp, COLORS["mp"])
             mov_txt = tr('{v}  MOV {mov}', v=MOVEMENT_LABEL[ch.movement], mov=st.mov)
@@ -264,6 +270,7 @@ class Hud:
 
     # ---------- ficha ----------
     def sheet(self, screen, unit: BattleUnit, catalog: GameCatalog) -> None:
+        from core.combat.skill_points import max_sp, uses_sp
         ch, st = unit.character, unit.character.stats
         shade = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
         shade.fill((0, 0, 0, 140))
@@ -298,7 +305,8 @@ class Hud:
         x2 = box.x + 240
         self.text(screen, tr('Derivados'), (x2, y1), self.font, COLORS["path"])
         derived = [
-            ("HP", f"{ch.hp}/{st.max_hp}"), ("MP", f"{ch.mp}/{st.max_mp}"),
+            ("HP", f"{ch.hp}/{st.max_hp}"),
+            ("SP", f"{unit.sp}/{max_sp(unit)}") if uses_sp(unit) else ("MP", f"{ch.mp}/{st.max_mp}"),
             (tr('Ataque'), st.attack), (tr('Defesa'), st.defense), (tr('Poder mag.'), st.magic_power),
             (tr('Agilidade'), st.agility), (tr('Acerto'), st.hit), (tr('Esquiva'), st.evasion),
             (tr('Critico'), f"{st.crit}%"), ("MOV", st.mov), (tr('Aura lider'), f"+{st.leadership_aura}"),

@@ -33,6 +33,7 @@ class Strike:
     killed: bool
     is_counter: bool = False
     is_double: bool = False
+    reflected: int = 0      # dano devolvido ao atacante pelo Escudo Refletor
 
 
 @dataclass
@@ -46,6 +47,7 @@ class AttackOutcome(ActionOutcome):
     strikes: list[Strike] = field(default_factory=list)
     hesitated: bool = False
     revealed: bool = False      # o atacante estava furtivo e saiu da fumaca ao atacar
+    focus: bool = False         # o defensor estava em Foco Total: esquivou e contra-atacou
 
     @property
     def defeated(self) -> list[BattleUnit]:
@@ -62,6 +64,9 @@ class SpellEffect:
     stun: int = 0        # turnos de atordoamento aplicados
     bleed: int = 0       # sangramento aplicado (HP por turno)
     puppet: int = 0      # Pacto dos Ossos: virou marionete por N turnos
+    strikes: tuple = ()  # tecnicas de varios golpes: ((dano, critico, hp_depois), ...)
+    dodged: bool = False  # o alvo estava em Foco Total e esquivou do golpe
+    reflected: int = 0    # dano devolvido ao conjurador pelo Escudo Refletor do alvo
 
 
 @dataclass
@@ -72,6 +77,7 @@ class SpellOutcome(ActionOutcome):
     spell_level: int = 0
     kind: str = ""
     mp_spent: int = 0
+    resource: str = "MP"      # "SP" para as classes de combate (core/combat/skill_points.py)
     effects: list[SpellEffect] = field(default_factory=list)
     drained: int = 0          # HP recuperado pelo conjurador (magias de dreno)
 
@@ -101,9 +107,9 @@ def _roll(pct: int, rng: random.Random) -> bool:
 
 
 def _strike(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap, units: list[BattleUnit],
-            rng: random.Random, **flags) -> Strike:
+            rng: random.Random, sure: bool = False, **flags) -> Strike:
     fc = formulas.strike_forecast(att, dfn, battle_map, units)
-    if not _roll(fc.hit_pct, rng):
+    if not sure and not _roll(fc.hit_pct, rng):
         return Strike(att, dfn, False, False, 0, dfn.character.hp, False, **flags)
     crit = _roll(fc.crit_pct, rng)
     variance = rng.uniform(1 - formulas.DAMAGE_VARIANCE, 1 + formulas.DAMAGE_VARIANCE)
@@ -112,7 +118,19 @@ def _strike(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap, units: list
     damage = fc.damage * variance * (crit_mult if crit else 1)
     dealt = dfn.character.take_damage(max(1, round(damage)))
     weapon_fx.after_hit(att, dfn, dealt)
-    return Strike(att, dfn, True, crit, dealt, dfn.character.hp, not dfn.is_alive, **flags)
+    from core.combat.skill_points import gain
+    gain(att, dealt, crit)                            # classes de combate: acertar rende SP (critico rende mais)
+    return Strike(att, dfn, True, crit, dealt, dfn.character.hp, not dfn.is_alive,
+                  reflected=reflect(dfn, att, dealt), **flags)
+
+
+def reflect(dfn: BattleUnit, att: BattleUnit, dealt: int) -> int:
+    """Escudo Refletor: devolve pct% do dano recebido ao atacante, sem mata-lo. Devolve o dano refletido."""
+    b = next((b for b in dfn.buffs if b["stat"] == "reflect"), None)
+    if b is None or dealt <= 0 or not att.is_alive or att.character.hp <= 1:
+        return 0
+    back = min(max(1, round(dealt * b["pct"] / 100)), att.character.hp - 1)
+    return att.character.take_damage(back)
 
 
 def _award_xp(outcome: ActionOutcome, rng: random.Random, xp_teams: Collection[str]) -> None:
@@ -146,11 +164,15 @@ def resolve_attack(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap,
     double_pct = formulas.double_attack_pct(att, dfn, units)
     counter_pct = formulas.counter_pct(att, dfn, units)
 
-    outcome.strikes.append(_strike(att, dfn, battle_map, units, rng))
-    if dfn.is_alive and _roll(double_pct, rng):
-        outcome.strikes.append(_strike(att, dfn, battle_map, units, rng, is_double=True))
-    if formulas.can_counter(att, dfn) and att.is_alive and _roll(counter_pct, rng):
-        outcome.strikes.append(_strike(dfn, att, battle_map, units, rng, is_counter=True))
+    focus = next((b for b in dfn.buffs if b["stat"] == "focus"), None)
+    if focus is not None:                    # Foco Total: esquiva garantida e contra-ataque certeiro
+        dfn.buffs.remove(focus)
+        outcome.focus = True
+        outcome.strikes.append(Strike(att, dfn, False, False, 0, dfn.character.hp, False))
+        if formulas.can_counter(att, dfn):
+            outcome.strikes.append(_strike(dfn, att, battle_map, units, rng, sure=True, is_counter=True))
+    else:
+        _exchange(att, dfn, battle_map, units, rng, outcome, double_pct, counter_pct)
 
     from core.combat.stealth import reveal
     outcome.revealed = reveal(att)                      # atacou: sai da fumaca
@@ -164,6 +186,14 @@ def resolve_attack(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap,
     return outcome
 
 
+def _exchange(att, dfn, battle_map, units, rng, outcome, double_pct, counter_pct) -> None:
+    outcome.strikes.append(_strike(att, dfn, battle_map, units, rng))
+    if dfn.is_alive and _roll(double_pct, rng):
+        outcome.strikes.append(_strike(att, dfn, battle_map, units, rng, is_double=True))
+    if formulas.can_counter(att, dfn) and att.is_alive and _roll(counter_pct, rng):
+        outcome.strikes.append(_strike(dfn, att, battle_map, units, rng, is_counter=True))
+
+
 def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_pos: Pos,
                   battle_map: BattleMap, units: Iterable[BattleUnit], catalog: GameCatalog,
                   rng: random.Random, xp_teams: Collection[str] = DEFAULT_XP_TEAMS) -> SpellOutcome:
@@ -173,19 +203,24 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
         raise ValueError(f"{caster.name} nao conhece {spell_id} nivel {spell_level}")
     spell = catalog.get_spell(spell_id)
     level = spell.level(spell_level)
-    from core.combat.techniques import spell_range, stun_turns, weapon_ok
+    from core.combat.techniques import shield_ok, spell_range, stun_turns, terrain_ok, weapon_ok
     if not weapon_ok(caster, spell):
         raise ValueError(f"{caster.name} precisa da arma certa para {spell_id}")
+    if not shield_ok(caster, spell):
+        raise ValueError(f"{caster.name} precisa de um escudo para {spell_id}")
+    if not terrain_ok(caster, spell, battle_map):
+        raise ValueError(f"{caster.name} precisa estar no terreno certo para {spell_id}")
     lo, hi = spell_range(caster, spell, level)
     if not lo <= distance(caster.pos, target_pos) <= hi:
         raise ValueError("Alvo fora do alcance da magia")
+    from core.combat import skill_points
     from core.combat.weapon_fx import mp_cost
-    cost = mp_cost(caster, level.mp, spell.kind)
-    if not ch.spend_mp(cost):
-        raise ValueError(f"{caster.name} nao tem MP suficiente")
+    cost = level.mp if skill_points.uses_sp(caster) else mp_cost(caster, level.mp, spell.kind)
+    if not skill_points.pay(caster, cost):
+        raise ValueError(f"{caster.name} nao tem {skill_points.label(caster)} suficiente")
 
     outcome = SpellOutcome(spell_name=spell.name, spell_id=spell_id, style=spell.style, spell_level=spell_level,
-                           kind=spell.kind, mp_spent=cost)
+                           kind=spell.kind, mp_spent=cost, resource=skill_points.label(caster))
     from core.combat.targeting import cap_targets
     targets = cap_targets(spell_affected_units(caster, spell.target, spell_area(battle_map, target_pos, level), units),
                           target_pos, level.targets)
@@ -194,16 +229,36 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
         if spell.kind == "buff":
             from core.combat.buffs import add_buff
             add_buff(t, spell.buff_stat, level.power, level.turns, **({"mov": level.mov} if level.mov else {}))
+            for stat, pct in spell.extra_buffs:          # Furia Berserker: +ataque e -defesa junto
+                add_buff(t, stat, pct, level.turns)
             amount = level.power
             total_xp += 10
             outcome.effects.append(SpellEffect(t, amount, t.character.hp, False))
             continue
         if spell.kind == "damage":
-            variance = rng.uniform(1 - formulas.DAMAGE_VARIANCE, 1 + formulas.DAMAGE_VARIANCE)
-            amount = t.character.take_damage(
-                max(1, round(formulas.spell_damage(caster, t, level, battle_map, spell_id, spell) * variance)))
+            focus = next((b for b in t.buffs if b["stat"] == "focus"), None) if level.stat == "attack" else None
+            if focus is not None and t.is_enemy_of(caster):     # Foco Total: tecnica fisica tambem e esquivada
+                t.buffs.remove(focus)
+                outcome.effects.append(SpellEffect(t, 0, t.character.hp, False, dodged=True))
+                total_xp += experience.MISS_XP
+                continue
+            base = formulas.spell_damage(caster, t, level, battle_map, spell_id, spell)
+            amount, crit_any, strikes = 0, bool(spell.crit_pct), []
+            for _ in range(spell.hits):
+                if not t.is_alive:
+                    break
+                variance = rng.uniform(1 - formulas.DAMAGE_VARIANCE, 1 + formulas.DAMAGE_VARIANCE)
+                crit = bool(spell.crit_chance) and _roll(spell.crit_chance, rng)
+                dealt = t.character.take_damage(
+                    max(1, round(base * variance * (formulas.CRIT_MULTIPLIER if crit else 1))))
+                amount += dealt
+                crit_any = crit_any or crit
+                strikes.append((dealt, crit or bool(spell.crit_pct), t.character.hp))
             total_xp += experience.damage_xp(ch, t.character, amount, not t.is_alive)
+            reflected = reflect(t, caster, amount) if level.stat == "attack" and t.is_enemy_of(caster) else 0
             stun = stun_turns(spell, t) if t.is_alive else 0
+            if spell.stun_on_crit and not crit_any:            # Furia do Norte: so atordoa no critico
+                stun = 0
             if stun:
                 from core.combat.buffs import add_buff
                 add_buff(t, "stun", stun, stun)      # pct = turnos que ainda vai perder
@@ -214,8 +269,9 @@ def resolve_spell(caster: BattleUnit, spell_id: str, spell_level: int, target_po
                     from core.combat.buffs import add_buff
                     bleed = max(1, round(t.character.stats.max_hp * spell.bleed_pct / 100))
                     add_buff(t, "bleed", bleed, spell.bleed_turns - 1)   # sangra no inicio de N turnos do alvo
-            outcome.effects.append(SpellEffect(t, amount, t.character.hp, not t.is_alive, bool(spell.crit_pct), stun,
-                                               bleed))
+            outcome.effects.append(SpellEffect(t, amount, t.character.hp, not t.is_alive, crit_any, stun,
+                                               bleed, strikes=tuple(strikes) if spell.hits > 1 else (),
+                                               reflected=reflected))
             continue
         else:
             amount = t.character.heal(formulas.spell_heal(caster, level))

@@ -154,6 +154,9 @@ class Battle:
 
     # ---------- fluxo de turnos ----------
     def start(self) -> TurnStart:
+        from core.combat.skill_points import start as start_sp
+        for u in self.units:
+            start_sp(u)
         return self._advance()
 
     def end_turn(self) -> TurnStart | None:
@@ -183,6 +186,7 @@ class Battle:
             "turn_origin": list(self.turn_origin) if self.turn_origin else None,
             "fallen": {str(index[u]): r for u, r in self.fallen.items()},
             "buffs": {str(index[u]): [dict(b) for b in u.buffs] for u in self.units if u.buffs},
+            "sp": {str(index[u]): u.sp for u in self.units if u.sp},
             "sync_used": sorted(self.sync_used),
         }
 
@@ -195,6 +199,10 @@ class Battle:
         self.sync_used = set(data.get("sync_used", []))
         for i, bl in data.get("buffs", {}).items():
             self.units[int(i)].buffs = [dict(b) for b in bl]
+        for u in self.units:
+            u.sp = 0
+        for i, sp in data.get("sp", {}).items():
+            self.units[int(i)].sp = sp
 
     def _advance(self) -> TurnStart:
         new_round = False

@@ -7,6 +7,9 @@ Campos do Spell usados aqui:
   stealth_crit_pct  com furtividade (Bomba de Fumaca) o bonus vira este (+60%); nao soma com o critico da fumaca
   stun          turnos que o alvo perde (Corte Relampago, Tiro Focado: 2); chefes perdem no maximo BOSS_STUN
   dmg_pct       % do dano da tecnica (dano "moderado")
+  terrain       so com o conjurador sobre estes terrenos (Jato d'Agua e Escudo d'Agua do tritao: agua)
+  crit_chance   chance (%) de critico por golpe; hits = golpes por uso (Golpe Duplo); stun_on_crit = so atordoa no critico
+  range_bonus   casas a mais no alcance da arma (Tiro Focado do arqueiro: +2)
 Como toda tecnica marcial (stat attack), nunca erra.
 """
 from __future__ import annotations
@@ -27,16 +30,42 @@ def weapon_ok(unit, spell) -> bool:
     return any(w is not None and w.type in spell.weapon for w in hands)
 
 
-def usable_spells(unit, catalog, known: dict[str, int]) -> dict[str, int]:
-    """Magias/tecnicas que a unidade pode usar agora (filtra as tecnicas cuja arma nao esta equipada)."""
-    return {sid: lv for sid, lv in known.items() if weapon_ok(unit, catalog.get_spell(sid))}
+def shield_ok(unit, spell) -> bool:
+    """Tecnicas de escudo: precisa de um escudo na mao secundaria."""
+    if not spell.shield:
+        return True
+    acc = unit.character.equipment.get("offhand")
+    return acc is not None and acc.kind == "shield"
+
+
+def terrain_ok(unit, spell, battle_map) -> bool:
+    """Tecnicas presas a um terreno (tritao na agua). Sem mapa (fora da batalha) nao filtra."""
+    if not spell.terrain or battle_map is None:
+        return True
+    return battle_map.terrain_at(unit.pos).id in spell.terrain
+
+
+def usable_spells(unit, catalog, known: dict[str, int], battle_map=None) -> dict[str, int]:
+    """Magias/tecnicas que a unidade pode usar agora: com a arma certa e, se exigido, no terreno certo."""
+    return {sid: lv for sid, lv in known.items()
+            if weapon_ok(unit, catalog.get_spell(sid)) and shield_ok(unit, catalog.get_spell(sid))
+            and terrain_ok(unit, catalog.get_spell(sid), battle_map)}
 
 
 def spell_range(unit, spell, level) -> tuple[int, int]:
     if spell is not None and spell.weapon_range and unit.character.weapon is not None:
         w = unit.character.weapon
-        return w.min_range, w.max_range
+        return w.min_range, w.max_range + spell.range_bonus
     return level.min_range, level.max_range
+
+
+def expected_factor(spell) -> float:
+    """Dano esperado por uso / dano de um golpe: soma os golpes e a media do critico sorteado (IA e previa)."""
+    if spell is None:
+        return 1.0
+    from core.combat import formulas
+    crit = spell.crit_chance / 100 * (formulas.CRIT_MULTIPLIER - 1)
+    return spell.hits * (1 + crit)
 
 
 def crit_multiplier(unit, spell) -> float:

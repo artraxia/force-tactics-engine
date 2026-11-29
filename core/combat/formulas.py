@@ -85,6 +85,8 @@ def strike_forecast(att: BattleUnit, dfn: BattleUnit, battle_map: BattleMap,
     from core.combat.weapon_fx import fx as _fx
     evasion = buffs.scaled(d.evasion + _fx(dfn, "evasion"), dfn, units, "agility")
     hit = BASE_HIT + (a.hit + att_aura * AURA_HIT_PER_POINT - evasion) * HIT_DIFF_FACTOR
+    from core.combat.flight import hit_modifier
+    hit += hit_modifier(att, dfn)                          # alvo no ar: dificil do chao, facil para arcos
     defense = buffs.scaled(d.defense, dfn, units, "defense") + dfn_aura * AURA_DEF_PER_POINT
     from core.combat.affinity import attack_multiplier   # import local: evita ciclo
     from core.combat import weapon_fx

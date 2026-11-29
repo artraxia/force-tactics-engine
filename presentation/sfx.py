@@ -22,7 +22,9 @@ CLASS_WEAPON_ORDER = ("natural", "fist", "sword", "lance", "spear", "axe", "bow"
                      "greatsword", "maul")
 SPELL_SOUND = {"holy": "heal", "protect": "heal", "blaze": "fire", "freeze": "ice", "bolt": "bolt", "drain": "drain", "thorns": "drain", "miasma": "drain", "sandstorm": "bolt", "dragon_fire": "fire", "heal": "heal", "aura": "heal",
                "seiken": "seiken_hit", "mawashi_geri": "kick_hit", "kiai": "ki_blast", "ibuki": "heal",
-               "smoke_bomb": "smoke", "backstab": "crit", "swift_slash": "crit", "focused_shot": "hit"}
+               "smoke_bomb": "smoke", "backstab": "crit", "swift_slash": "crit", "focused_shot": "hit",
+               "water_jet": "ice", "water_shield": "heal", "double_strike": "hit", "charge": "crit", "death_dive": "crit",
+               "precise_shot": "hit", "north_fury": "crit", "full_focus": "cast", "berserk": "cast", "bard_dance": "cast"}
 STYLE_SWING = {"strike": "swing_fist", "ki": "kiai"}
 TECH_SWING = {"mawashi_geri": "swing_kick"}          # som do preparo por tecnica (senao, o do estilo)
 

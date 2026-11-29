@@ -4,7 +4,7 @@
 
 Turn-based tactical RPG engine inspired by classic 16-bit strategy RPGs, written from scratch in **Python** with
 **pygame-ce** for rendering, **Tiled** maps loaded through **pytmx** and optional **OpenGL** lighting (moderngl).
-The game rules live in a pure-Python `core/` package (no pygame dependency) covered by **240+ pytest tests**;
+The game rules live in a pure-Python `core/` package (no pygame dependency) covered by **270+ pytest tests**;
 `presentation/` only draws and reads input.
 
 This repository is the **engine plus a playable demo: Chapter 1 (10 battles, 3 towns, the Grash boss fight)**.
@@ -32,6 +32,8 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **Iluminação por shader** (`presentation/gl_display.py`): água e lava animadas, sombra de nuvens, hora do dia, tocha do líder, luzes das cidades e das magias; volta sozinho à janela comum sem OpenGL 3.3.
 - **Texto nítido em qualquer escala** (`presentation/text.py`): a interface é desenhada em baixa resolução e os textos são redesenhados na resolução real da janela.
 - **Técnicas de arma e estados**: crítico garantido, furtividade, atordoamento (chefes limitados a 1 turno), sangramento e a marionete do Pacto dos Ossos (`core/combat/techniques.py`, `core/combat/puppet.py`).
+- **SP (pontos de técnica)** para as classes de combate (`core/combat/skill_points.py`): começam a batalha com 5, enchem com 30% do dano de cada acerto (mais no crítico) e pagam técnicas como Golpe Duplo, Foco Total, Investida, Escudo Refletor, Mergulho Mortal, Jato d'Água e Fúria do Norte.
+- **Combate aéreo** (`core/combat/flight.py`): quem voa é mais difícil de acertar do chão (−15), arcos e bestas acertam melhor (+10); chefes voadores só ganham o bônus depois de levantar voo.
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -69,6 +71,11 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   (e **Fugir** nos encontros aleatórios). No menu, **X** desfaz o movimento.
 - Atacar mostra a previsão (acerto, dano, crítico, duplo, contra-ataque); Magia mostra área e dano/cura;
   Item mostra o efeito no alvo (você ou aliado adjacente).
+- **SP (pontos de técnica)**: guerreiros, cavaleiros, alados, tritões, arqueiros e bárbaros não usam MP. Começam
+  cada batalha com 5 SP e ganham 30% do dano de cada golpe que acerta (45% no crítico; ataque, golpe duplo ou
+  contra-ataque), até o máximo (base da classe + nível). Técnicas: Golpe Duplo e Foco Total (Aldo), Investida e Escudo Refletor (cavalaria, com escudo), Mergulho
+  Mortal (Caio), Jato d'Água e Escudo d'Água (Dora, só na água), Tiro Focado (Rica), Fúria Berserker e Fúria do
+  Norte (Borg). A Liliana ganhou a Dança do Bardo (MP).
 - Ataques e magias de dano abrem a **tela de batalha lateral** (**Z** pula, **A** liga/desliga).
 - **C** ficha da unidade · **F5** salva a batalha (início do turno de um aliado) · **F9** carrega.
 - **M** liga/desliga a música. Trilha original em `assets/music/`: versão **16 bits** com sabor medieval-celta

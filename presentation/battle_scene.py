@@ -51,7 +51,8 @@ DIRS = {pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1), pygame.K_LEFT: (-1, 0), pyg
 CONFIRM = (pygame.K_z, pygame.K_RETURN, pygame.K_SPACE)
 CANCEL = (pygame.K_x, pygame.K_ESCAPE, pygame.K_BACKSPACE)
 
-BUFF_NAME = {"attack": tr('ataque'), "defense": tr('defesa'), "agility": tr('agilidade'), "stealth": tr('critico (furtiva)')}
+BUFF_NAME = {"attack": tr('ataque'), "defense": tr('defesa'), "agility": tr('agilidade'), "stealth": tr('critico (furtiva)'),
+             "focus": tr('foco total')}
 BUFF_SHORT = {"attack": "ATQ", "defense": "DEF", "agility": "AGI", "stealth": "CRIT"}
 __all__ = ["BattleScene", "PANEL_H", "VIEW_W", "VIEW_H", "Settings"]
 
@@ -180,7 +181,7 @@ class BattleScene:
 
     def castable(self, unit: BattleUnit) -> list[tuple[str, int]]:
         from core.combat.techniques import usable_spells
-        known = usable_spells(unit, self.catalog, known_spells(unit.character, self.catalog))
+        known = usable_spells(unit, self.catalog, known_spells(unit.character, self.catalog), self.map)
         return [(sid, lv) for sid, max_lv in known.items() for lv in range(1, max_lv + 1)]
 
     def notify(self, text: str) -> None:
@@ -410,7 +411,8 @@ class BattleScene:
         unit = self.active
         self.targets = attack_targets(unit, self.living())
         spells = self.castable(unit)
-        affordable = any(self.catalog.get_spell(s).level(lv).mp <= unit.character.mp for s, lv in spells)
+        from core.combat.skill_points import can_pay
+        affordable = any(can_pay(unit, self.catalog.get_spell(s).level(lv).mp) for s, lv in spells)
         attack_label = tr('Atacar')
         if not self.targets and weapon_range(unit)[0] > 1 and any(
                 u.is_enemy_of(unit) and distance(u.pos, unit.pos) < weapon_range(unit)[0] for u in self.living()):
@@ -560,7 +562,9 @@ class BattleScene:
     def _spell_label(self, spell_id: str, lv: int) -> tuple[str, bool]:
         spell = self.catalog.get_spell(spell_id)
         level = spell.level(lv)
-        return tr('{name} {lv}   {mp} MP', name=spell.name, lv=lv, mp=level.mp), level.mp <= self.active.character.mp
+        from core.combat.skill_points import can_pay, label
+        return (tr('{name} {lv}   {mp} {res}', name=spell.name, lv=lv, mp=level.mp, res=label(self.active)),
+                can_pay(self.active, level.mp))
 
     def _key_spell_menu(self, key) -> None:
         if key in (pygame.K_UP, pygame.K_DOWN):
@@ -731,6 +735,8 @@ class BattleScene:
             self._log(lines)
             return lines
         lines = [tr('{name} ataca das sombras! (critico ampliado)', name=attacker.name)] if outcome.revealed else []
+        if outcome.focus:
+            lines.append(tr('{name} esta em Foco Total: esquiva e contra-ataca!', name=target.name))
         for s in outcome.strikes:
             prefix = (tr('Contra-ataque! ') if s.is_counter else "") + (tr('Ataque duplo! ') if s.is_double else "")
             if not s.hit:
@@ -740,6 +746,9 @@ class BattleScene:
             crit = tr('Critico! ') if s.crit else ""
             lines.append(tr('{prefix}{crit}{name} causa {damage} de dano em {name2}.', prefix=prefix, crit=crit, name=s.attacker.name, damage=s.damage, name2=s.defender.name))
             self._popup(s.defender, str(s.damage), COLORS["crit"] if s.crit else COLORS["bad"])
+            if s.reflected:
+                lines.append(tr('O escudo de {name} devolve {damage} de dano a {name2}!', name=s.defender.name, damage=s.reflected, name2=s.attacker.name))
+                self._popup(s.attacker, str(s.reflected), COLORS["bad"])
             if s.killed:
                 lines.append(tr('{name} foi derrotado!', name=s.defender.name))
         lines += self._loot_lines() + self._level_lines(outcome)
@@ -762,7 +771,7 @@ class BattleScene:
 
     def _show_spell(self, caster: BattleUnit, outcome: SpellOutcome) -> list[str]:
         self._map_vfx(outcome)
-        lines = [tr('{name} usa {spell_name} {spell_level}!  (-{mp_spent} MP)', name=caster.name, spell_name=outcome.spell_name, spell_level=outcome.spell_level, mp_spent=outcome.mp_spent)]
+        lines = [tr('{name} usa {spell_name} {spell_level}!  (-{mp_spent} {res})', name=caster.name, spell_name=outcome.spell_name, spell_level=outcome.spell_level, mp_spent=outcome.mp_spent, res=outcome.resource)]
         if outcome.kind == "buff":
             SFX.play(SPELL_SOUND.get(outcome.spell_id, "cast"))
         if outcome.kind in ("heal", "revive"):
@@ -776,20 +785,44 @@ class BattleScene:
                 lines.append(tr('{name} some na fumaca! Inimigos nao conseguem mira-la ({turns} turnos).', name=e.target.name, turns=lv.turns))
                 lines.append(tr('+{mov} de movimento e +{amount}% de critico ate atacar.', mov=lv.mov, amount=e.amount))
                 self._popup(e.target, tr("FURTIVA"), COLORS["good"])
-            elif outcome.kind == "buff":
-                stat = self.catalog.get_spell(outcome.spell_id).buff_stat
+            elif outcome.kind == "buff" and self.catalog.get_spell(outcome.spell_id).buff_stat == "reflect":
                 turns = self.catalog.get_spell(outcome.spell_id).level(outcome.spell_level).turns
-                lines.append(tr('{name} ganha +{amount}% de {get} por {turns} turnos!', name=e.target.name, amount=e.amount, get=BUFF_NAME.get(stat, stat), turns=turns))
+                lines.append(tr('{name} ergue o escudo: devolve {amount}% do dano de golpes fisicos por {turns} turnos.', name=e.target.name, amount=e.amount, turns=turns))
+                self._popup(e.target, tr("REFLETE"), COLORS["good"])
+            elif outcome.kind == "buff" and self.catalog.get_spell(outcome.spell_id).buff_stat == "flight":
+                lines.append(tr('{name} levanta voo! Golpes do chao erram mais; arcos e bestas acertam melhor.', name=e.target.name))
+                self._popup(e.target, tr("NO AR"), COLORS["good"])
+            elif outcome.kind == "buff" and self.catalog.get_spell(outcome.spell_id).buff_stat == "focus":
+                turns = self.catalog.get_spell(outcome.spell_id).level(outcome.spell_level).turns
+                lines.append(tr('{name} entra em Foco Total: esquiva e contra-ataca o proximo golpe fisico ({turns} turnos).', name=e.target.name, turns=turns))
+                self._popup(e.target, tr("FOCO"), COLORS["good"])
+            elif outcome.kind == "buff":
+                spell = self.catalog.get_spell(outcome.spell_id)
+                stat, level = spell.buff_stat, spell.level(outcome.spell_level)
+                lines.append(tr('{name} ganha +{amount}% de {get} por {turns} turnos!', name=e.target.name, amount=e.amount, get=BUFF_NAME.get(stat, stat), turns=level.turns))
+                for extra_stat, pct in spell.extra_buffs:
+                    lines.append(tr('{name}: {pct:+d}% de {get}.', name=e.target.name, pct=pct, get=BUFF_NAME.get(extra_stat, extra_stat)))
+                if level.mov:
+                    lines.append(tr('{name}: +{mov} de movimento.', name=e.target.name, mov=level.mov))
                 self._popup(e.target, f"+{e.amount}% {BUFF_SHORT.get(stat, stat)}", COLORS["good"])
             elif outcome.kind == "heal":
                 lines.append(tr('{name} recupera {amount} HP.', name=e.target.name, amount=e.amount))
                 self._popup(e.target, f"+{e.amount}", COLORS["good"])
+            elif e.dodged:
+                lines.append(tr('{name} esquiva em Foco Total!', name=e.target.name))
+                self._popup(e.target, tr('Esquivou'), COLORS["muted"])
             else:
+                if len(e.strikes) > 1:
+                    hits = " + ".join(tr('{damage} (critico)', damage=d) if c else str(d) for d, c, _ in e.strikes)
+                    lines.append(tr('{n} golpes em {name}: {hits}.', n=len(e.strikes), name=e.target.name, hits=hits))
                 if e.crit:
                     lines.append(tr('Critico! {name} sofre {amount} de dano.', name=e.target.name, amount=e.amount))
                 else:
                     lines.append(tr('{name} sofre {amount} de dano.', name=e.target.name, amount=e.amount))
                 self._popup(e.target, str(e.amount), COLORS["crit"] if e.crit else COLORS["bad"])
+                if e.reflected:
+                    lines.append(tr('O escudo de {name} devolve {damage} de dano a {name2}!', name=e.target.name, damage=e.reflected, name2=caster.name))
+                    self._popup(caster, str(e.reflected), COLORS["bad"])
                 if e.killed:
                     lines.append(tr('{name} foi derrotado!', name=e.target.name))
                 elif e.stun:
@@ -1143,9 +1176,22 @@ class BattleScene:
             if spell.kind == "buff" and spell.buff_stat == "stealth":
                 lines.append((t.name, tr('Furtiva {turns} turnos: +{mov} MOV, +{power}% CRIT', turns=level.turns, mov=level.mov, power=level.power), COLORS["good"]))
                 continue
+            if spell.kind == "buff" and spell.buff_stat == "reflect":
+                lines.append((t.name, tr('Devolve {power}% do dano fisico recebido ({turns} turnos)', power=level.power, turns=level.turns), COLORS["good"]))
+                continue
+            if spell.kind == "buff" and spell.buff_stat == "flight":
+                lines.append((t.name, tr('No ar: -15 de acerto para golpes do chao'), COLORS["good"]))
+                continue
+            if spell.kind == "buff" and spell.buff_stat == "focus":
+                lines.append((t.name, tr('Esquiva e contra-ataca o proximo golpe fisico ({turns} turnos)', turns=level.turns), COLORS["good"]))
+                continue
             if spell.kind == "buff":
-                lines.append((t.name, tr('+{power}% {get} ({turns} turnos)', power=level.power, get=BUFF_NAME.get(spell.buff_stat, spell.buff_stat), turns=level.turns),
-                              COLORS["good"]))
+                text = tr('+{power}% {get} ({turns} turnos)', power=level.power, get=BUFF_NAME.get(spell.buff_stat, spell.buff_stat), turns=level.turns)
+                for extra_stat, pct in spell.extra_buffs:
+                    text += f"  {pct:+d}% {BUFF_SHORT.get(extra_stat, extra_stat)}"
+                if level.mov:
+                    text += f"  +{level.mov} MOV"
+                lines.append((t.name, text, COLORS["good"]))
                 continue
             if spell.kind == "heal":
                 missing = t.character.stats.max_hp - t.character.hp
@@ -1157,12 +1203,18 @@ class BattleScene:
                 extra = tr('  SOMBRIO +50%') if holy_bonus(spell_id, t) > 1 else ""
                 if spell.crit_pct:
                     extra += tr('  CRITICO!')
+                if spell.hits > 1:
+                    extra += tr('  x{hits} golpes', hits=spell.hits)
+                if spell.crit_chance:
+                    extra += tr('  crit {pct}%', pct=spell.crit_chance)
                 if stun_turns(spell, t):
-                    extra += tr('  atordoa {turns}', turns=stun_turns(spell, t))
+                    extra += (tr('  atordoa {turns} se critico', turns=stun_turns(spell, t)) if spell.stun_on_crit
+                              else tr('  atordoa {turns}', turns=stun_turns(spell, t)))
                 lines.append((t.name, tr('~{dmg} dano (HP {hp}){extra}', dmg=dmg, hp=t.character.hp, extra=extra), COLORS["bad"]))
         if spell.drain_pct:
             lines.append((tr('Dreno {drain_pct}%', drain_pct=spell.drain_pct), tr('dano -> HP'), COLORS["good"]))
-        self.hud.spell_preview(screen, tr('{name} {lv}  ({mp} MP)', name=spell.name, lv=lv, mp=level.mp), lines)
+        from core.combat.skill_points import label
+        self.hud.spell_preview(screen, tr('{name} {lv}  ({mp} {res})', name=spell.name, lv=lv, mp=level.mp, res=label(self.active)), lines)
 
     def _draw_body(self, screen: pygame.Surface, unit: BattleUnit) -> None:
         r = self._rect(unit.pos)
@@ -1192,7 +1244,14 @@ class BattleScene:
             shake = 2 if int(self.hurt[unit] * 30) % 2 else -2
         else:
             img = self.sprites.frame(cls_id, unit.team, frame, face_left=face_left)
-        if self._unit_shadow is not None:                  # sombra no chao (mapas pintados)
+        from core.combat.flight import airborne
+        lift = 0
+        if airborne(unit):                                 # no ar: flutua acima de uma sombra menor
+            lift = max(2, self.tile // 6) + int(2 * math.sin(self.clock * 3 + unit.pos[0]))
+            shadow = pygame.Surface((self.tile * 2 // 3, self.tile // 5), pygame.SRCALPHA)
+            pygame.draw.ellipse(shadow, (0, 0, 0, 70), shadow.get_rect())
+            screen.blit(shadow, shadow.get_rect(center=(r.centerx + 2, r.bottom - 4)))
+        elif self._unit_shadow is not None:                # sombra no chao (mapas pintados)
             screen.blit(self._unit_shadow, self._unit_shadow.get_rect(center=(r.centerx + 2, r.bottom - 4)))
         if stealth.is_hidden(unit):                        # na fumaca: translucida
             img = img.copy()
@@ -1203,7 +1262,7 @@ class BattleScene:
             a = 90 + int(50 * math.sin(self.clock * 4))
             pygame.draw.ellipse(glow, (150, 60, 210, a), glow.get_rect())
             screen.blit(glow, glow.get_rect(center=(r.centerx, r.bottom - 5)))
-        screen.blit(img, img.get_rect(midbottom=(r.centerx + shake, r.bottom - 1)))
+        screen.blit(img, img.get_rect(midbottom=(r.centerx + shake, r.bottom - 1 - lift)))
         ch = unit.character
         self.hud.bar(screen, pygame.Rect(r.x + 4, r.bottom - 3, r.w - 8, 3),
                      ch.hp / max(1, ch.stats.max_hp), COLORS["hp"])

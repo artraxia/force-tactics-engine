@@ -76,6 +76,7 @@ class CharacterClass:
     bleed_aura: tuple[int, int] | None = None         # (raio, HP): inimigos perto sangram no inicio do turno deles
     song_aura: tuple[int, int, int] | None = None     # (raio, %DEF, %AGI): aliados perto ficam mais duros/ageis (bardos)
     one_handed: frozenset[str] = frozenset()          # tipos de arma que ESTA classe usa com uma mao (bardo: arco curto)
+    sp: int = 0              # > 0: usa SP (pontos de tecnica, ganhos ao acertar golpes) em vez de MP; base do SP maximo
 
     def hands(self, weapon) -> int:
         """Maos que a arma ocupa para esta classe (o bardo segura o arco curto com uma mao e a adaga na outra)."""
@@ -84,6 +85,10 @@ class CharacterClass:
     @property
     def uses_magic(self) -> bool:
         return self.base_mp > 0
+
+    @property
+    def uses_sp(self) -> bool:
+        return self.sp > 0
 
     def allows_weapon(self, weapon_id: str, weapon_type: str) -> bool:
         if weapon_type not in self.weapon_types:
@@ -226,6 +231,13 @@ class Spell:
     bleed_pct: int = 0             # sangramento: % do HP maximo perdido por turno do alvo
     bleed_turns: int = 0
     puppet: int = 0                # Pacto dos Ossos: se matar, o alvo vira marionete por N turnos e depois explode
+    terrain: tuple[str, ...] = ()  # so pode ser usada com o conjurador sobre um destes terrenos (tritao: agua)
+    crit_chance: int = 0           # chance (%) de critico por golpe (sem o critico garantido de crit_pct)
+    hits: int = 1                  # golpes por uso (Golpe Duplo: 2), cada um com o proprio sorteio de critico
+    stun_on_crit: bool = False     # so atordoa se sair critico
+    range_bonus: int = 0           # casas a mais no alcance da arma (weapon_range)
+    shield: bool = False           # so com escudo equipado (Escudo Refletor da cavalaria)
+    extra_buffs: tuple[tuple[str, int], ...] = ()   # buffs aplicados junto (pode ser negativo: Furia Berserker)
 
     def level(self, n: int) -> SpellLevel:
         if not 1 <= n <= len(self.levels):
@@ -287,6 +299,7 @@ class GameCatalog:
                 song_aura=(c["song_aura"]["radius"], c["song_aura"]["def_pct"], c["song_aura"]["agi_pct"])
                 if c.get("song_aura") else None,
                 one_handed=frozenset(c.get("one_handed", [])),
+                sp=c.get("sp", 0),
             )
             for cid, c in raw_classes.items()
         }
@@ -321,6 +334,9 @@ class GameCatalog:
                     crit_pct=sp.get("crit_pct", 0), stealth_crit_pct=sp.get("stealth_crit_pct", 0),
                     stun=sp.get("stun", 0), dmg_pct=sp.get("dmg_pct", 100),
                     bleed_pct=sp.get("bleed_pct", 0), bleed_turns=sp.get("bleed_turns", 0), puppet=sp.get("puppet", 0),
+                    terrain=tuple(sp.get("terrain", [])), crit_chance=sp.get("crit_chance", 0), hits=sp.get("hits", 1),
+                    stun_on_crit=sp.get("stun_on_crit", False), shield=sp.get("shield", False), range_bonus=sp.get("range_bonus", 0),
+                    extra_buffs=tuple((b["stat"], b["pct"]) for b in sp.get("extra_buffs", [])),
                     levels=tuple(
                         SpellLevel(level=i + 1, mp=lv["mp"], power=lv["power"],
                                    min_range=lv["range"][0], max_range=lv["range"][1],
