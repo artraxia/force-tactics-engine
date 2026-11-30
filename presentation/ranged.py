@@ -31,8 +31,8 @@ ART = 2                    # ampliacao dos projeteis: resolucao fina, igual aos 
 FIRE_T = 0.32              # duracao do disparo
 LAUNCH = 0.20              # instante em que o projetil sai
 IMPACT_T = 0.80            # impacto + pausa
-MAGIC = {"fireball", "ice", "drain", "spit"}
-ARC = {"arrow": 0.55, "javelin": 0.7, "bolt": 0.12, "spit": 0.4, "fireball": 0.0, "ice": 0.0, "drain": 0.0}
+MAGIC = {"fireball", "ice", "drain", "spit", "ki", "water"}
+ARC = {"arrow": 0.55, "javelin": 0.7, "bolt": 0.12, "spit": 0.4, "fireball": 0.0, "ice": 0.0, "drain": 0.0, "ki": 0.0, "water": 0.0}
 
 WOOD, WOOD_D = (176, 128, 74), (112, 76, 40)
 STEEL, STEEL_D = (226, 230, 236), (128, 134, 150)
@@ -52,7 +52,8 @@ def hit_time(dist: int) -> float:
     return FIRE_T + travel_time(dist)
 
 
-SPELL_PROJECTILE = {"fire": "fireball", "ice": "ice", "drain": "drain", "ki_burst": "fireball"}   # raio continua instantaneo
+SPELL_PROJECTILE = {"fire": "fireball", "ice": "ice", "drain": "drain", "ki_burst": "ki"}   # raio continua instantaneo
+SPELL_PROJECTILE_BY_SPELL = {"water_jet": "water"}                         # projetil proprio (o impacto segue o da magia)
 SPELL_IMPACT = {"drain": "drain_hit"}                                     # efeito no alvo ao chegar
 
 
@@ -202,58 +203,118 @@ def _javelin() -> pygame.Surface:
     return s
 
 
+WATER = [(240, 252, 255), (170, 225, 255), (90, 170, 240), (40, 110, 200), (20, 60, 140)]
+KI = [(255, 255, 235), (255, 236, 130), (255, 190, 60), (240, 120, 30), (170, 60, 20)]
+
+
+def _glow(s: pygame.Surface, x: float, y: float, r: int, col, a: int) -> None:
+    """Halo suave em volta do projetil (alfa decrescendo do centro para fora)."""
+    g = pygame.Surface((r * 2 + 2, r * 2 + 2), pygame.SRCALPHA)
+    for k in range(r, 0, -1):
+        pygame.draw.circle(g, (*col, int(a * (1 - k / r) ** 1.2)), (r + 1, r + 1), k)
+    s.blit(g, (int(x) - r - 1, int(y) - r - 1))
+
+
 def _fireball(phase: float) -> pygame.Surface:
-    """Bola de fogo pequena em forma de cometa: nucleo branco-amarelo e linguas de chama para tras."""
-    s = pygame.Surface((30, 16), pygame.SRCALPHA)
-    hx, hy = 22, 8
-    for i, (ln, dy) in enumerate(((13, 0), (10, -3), (10, 3), (7, -5), (7, 5))):     # linguas de chama
-        ln = ln + int(2 * math.sin(phase * 40 + i * 1.7))
+    """Bola de fogo em cometa: halo de calor, nucleo redondo em 5 camadas, 8 linguas de chama e brasas soltas."""
+    s = pygame.Surface((50, 28), pygame.SRCALPHA)
+    hx, hy = 38, 14
+    _glow(s, hx, hy, 13, (255, 170, 60), 170)
+    rng = random.Random(int(phase * 20))
+    for i, (ln, dy) in enumerate(((22, 0), (18, -4), (18, 4), (14, -7), (14, 7), (10, -9), (10, 9), (16, 0))):
+        ln = ln + int(3 * math.sin(phase * 40 + i * 1.7))
         for j in range(ln):
             k = j / ln
-            y = hy + dy * k + math.sin(phase * 50 + j * 0.9 + i) * k * 1.2
-            col = vfx._ramp(vfx.FIRE, 0.35 + 0.65 * k)
-            w = 2.6 * (1 - k) + 0.6
-            vfx._blob(s, hx - 3 - j, y, w, col)
-    wob = math.sin(phase * 30) * 0.4
-    for r, col in ((5.2 + wob, vfx.FIRE[3]), (4.2, vfx.FIRE[2]), (3.0, vfx.FIRE[1]), (1.6, vfx.FIRE[0])):
-        vfx._blob(s, hx, hy, r, col)
-    s.set_at((hx + 1, hy - 1), (255, 255, 255))
+            y = hy + dy * k + math.sin(phase * 50 + j * 0.7 + i) * k * 2.0
+            vfx._blob(s, hx - 4 - j, y, 4.6 * (1 - k) + 0.8, vfx._ramp(vfx.FIRE, 0.1 + 0.7 * k))
+    for _ in range(7):                                                     # brasas que ficam para tras
+        s.set_at((hx - 12 - rng.randint(0, 30), hy + rng.randint(-10, 10)), vfx.FIRE[rng.randint(1, 3)])
+    wob = math.sin(phase * 30) * 0.6
+    for r, col in ((8.0 + wob, vfx.FIRE[3]), (6.8 + wob, vfx.FIRE[2]), (5.2, vfx.FIRE[1]), (3.6, vfx.FIRE[0])):
+        vfx._disc(s, hx, hy, r, col)                                      # nucleo redondo
+    vfx._disc(s, hx + 1, hy - 1, 2.0, (255, 255, 255))
     return s
 
 
 def _ice(phase: float) -> pygame.Surface:
-    """Estilhaco de gelo facetado (4 faces de tons diferentes), com cristais menores grudados e brilho."""
-    s = pygame.Surface((30, 13), pygame.SRCALPHA)
-    tip, back, cy = (29, 6), (4, 6), 6
-    pygame.draw.polygon(s, vfx.ICE[2], [back, (12, 1), tip])                          # face de cima (luz)
-    pygame.draw.polygon(s, vfx.ICE[3], [back, (12, 11), tip])                         # face de baixo (sombra)
-    pygame.draw.polygon(s, vfx.ICE[1], [(8, 6), (12, 2), (22, 5)])                    # faceta clara
-    pygame.draw.polygon(s, vfx.ICE[4], [(8, 7), (12, 10), (22, 7)])                   # faceta escura
-    pygame.draw.line(s, vfx.ICE[0], (12, 2), (28, 6))                                 # aresta brilhante
-    pygame.draw.line(s, vfx.ICE[4], back, (12, 11))
-    for (x, y, h) in ((3, 2, 3), (2, 9, 3), (6, 0, 2)):                               # cristais menores atras
-        pygame.draw.polygon(s, vfx.ICE[2], [(x, y), (x + h, y + 1), (x, y + 2)])
+    """Lanca de gelo: 6 faces, veios de refracao, cristais menores e rastro de geada cintilando."""
+    s = pygame.Surface((48, 22), pygame.SRCALPHA)
+    cy = 11
+    tip, back = (47, cy), (12, cy)
+    _glow(s, 34, cy, 11, (170, 220, 255), 130)
+    pygame.draw.polygon(s, vfx.ICE[2], [back, (20, 2), (36, 6), tip])
+    pygame.draw.polygon(s, vfx.ICE[3], [back, (20, 20), (36, 16), tip])
+    pygame.draw.polygon(s, vfx.ICE[1], [(16, cy), (20, 3), (34, 7), (42, cy)])
+    pygame.draw.polygon(s, vfx.ICE[4], [(16, cy + 1), (20, 19), (34, 15), (42, cy + 1)])
+    pygame.draw.polygon(s, vfx.ICE[0], [(22, cy - 1), (26, 5), (40, cy - 1)])
+    pygame.draw.line(s, vfx.ICE[0], (20, 2), (46, cy))
+    pygame.draw.line(s, (255, 255, 255), (24, 8), (30, 12))                 # veios de refracao
+    pygame.draw.line(s, vfx.ICE[1], (28, 13), (36, 9))
+    pygame.draw.line(s, vfx.ICE[4], back, (20, 20))
+    for (x, y, h) in ((8, 3, 5), (6, 15, 5), (12, 0, 3), (10, 19, 3)):     # cristais menores atras
+        pygame.draw.polygon(s, vfx.ICE[2], [(x, y), (x + h, y + 1), (x, y + 3)])
         s.set_at((x + h - 1, y + 1), vfx.ICE[0])
-    if int(phase * 16) % 2:                                                            # cintilar
-        for p in ((18, 3), (18, 2), (17, 3), (19, 3), (18, 4)):
-            s.set_at(p, (255, 255, 255))
-    else:
-        s.set_at((24, 5), (255, 255, 255))
+    rng = random.Random(int(phase * 16))
+    for _ in range(8):                                                       # rastro de geada
+        s.set_at((rng.randint(0, 12), rng.randint(3, 19)), vfx.ICE[rng.randint(0, 2)])
+    gx = (24, 32, 40)[int(phase * 16) % 3]                                   # brilho correndo pela aresta
+    for p in ((gx, 7), (gx - 1, 7), (gx + 1, 7), (gx, 6), (gx, 8)):
+        s.set_at(p, (255, 255, 255))
     return s
 
 
 def _orb(phase: float, pal) -> pygame.Surface:
-    """Orbe pequeno: nucleo escuro com anel brilhante e duas faiscas orbitando."""
-    s = pygame.Surface((14, 14), pygame.SRCALPHA)
-    c = 7
-    pygame.draw.circle(s, pal[3], (c, c), 5)
-    pygame.draw.circle(s, pal[1], (c, c), 5, 1)
-    pygame.draw.circle(s, pal[2], (c, c), 3)
-    pygame.draw.circle(s, pal[3], (c, c), 1)
-    s.set_at((c - 2, c - 2), pal[0]); s.set_at((c - 1, c - 3), pal[0])
-    for o in (0, math.pi):
-        a = phase * 18 + o
-        s.set_at((int(c + math.cos(a) * 6.4), int(c + math.sin(a) * 6.4)), pal[0])
+    """Orbe (dreno / cuspe): vortice de 3 bracos girando, nucleo escuro, halo e faiscas orbitando."""
+    s = pygame.Surface((26, 26), pygame.SRCALPHA)
+    c = 13
+    _glow(s, c, c, 12, pal[1][:3], 150)
+    pygame.draw.circle(s, pal[3], (c, c), 8)
+    for arm in range(3):
+        for j in range(14):
+            a = phase * 14 + arm * 2.094 + j * 0.32
+            r = 1.5 + j * 0.5
+            s.set_at((int(c + math.cos(a) * r), int(c + math.sin(a) * r)),
+                     pal[0] if j > 10 else pal[1] if j > 5 else pal[2])
+    pygame.draw.circle(s, pal[1], (c, c), 8, 1)
+    pygame.draw.circle(s, (20, 0, 30), (c, c), 2)
+    for o in (0, 2.094, 4.188):
+        a = phase * 20 + o
+        s.set_at((int(c + math.cos(a) * 10.5), int(c + math.sin(a) * 10.5)), pal[0])
+    return s
+
+
+def _ki(phase: float) -> pygame.Surface:
+    """Rajada de ki (Kiai do Dragao): esfera dourada com anel pulsando, anel girando e rastro em leque."""
+    s = pygame.Surface((46, 28), pygame.SRCALPHA)
+    hx, hy = 32, 14
+    _glow(s, hx, hy, 13, (255, 220, 110), 170)
+    for j in range(22):
+        k = j / 22
+        for dy in (-1, 1):
+            y = hy + dy * (3 + 6 * k) + math.sin(phase * 40 + j) * k
+            s.set_at((int(hx - 6 - j), int(y)), vfx._ramp(KI, 0.3 + 0.7 * k))
+    for r, col in ((8, KI[3]), (6.5, KI[2]), (4.5, KI[1]), (2.5, KI[0])):
+        pygame.draw.circle(s, col, (hx, hy), int(r))
+    pygame.draw.circle(s, (*KI[1], 180), (hx, hy), 9 + int(3 * ((phase * 6) % 1)), 1)
+    pygame.draw.ellipse(s, KI[0], (hx - 3, hy - 11, 6, 22), 1)
+    return s
+
+
+def _water(phase: float) -> pygame.Surface:
+    """Jato d'Agua: cabeca brilhante, cauda ondulada e gotas soltas."""
+    s = pygame.Surface((48, 22), pygame.SRCALPHA)
+    hx, hy = 38, 11
+    _glow(s, hx, hy, 10, (140, 210, 255), 130)
+    for j in range(30):
+        k = j / 30
+        vfx._disc(s, hx - j, hy + math.sin(phase * 45 + j * 0.5) * 3 * k, 4.5 * (1 - k) + 0.8,
+                  vfx._ramp(WATER, 0.2 + 0.7 * k))
+    vfx._disc(s, hx, hy, 5.5, WATER[2])
+    vfx._disc(s, hx + 1, hy - 1, 3.5, WATER[1])
+    s.set_at((hx + 2, hy - 3), (255, 255, 255)); s.set_at((hx + 3, hy - 2), (255, 255, 255))
+    rng = random.Random(int(phase * 18))
+    for _ in range(6):
+        vfx._disc(s, hx - rng.randint(8, 34), hy + rng.choice((-1, 1)) * rng.randint(5, 9), 1.2, WATER[1])
     return s
 
 
@@ -271,6 +332,10 @@ def projectile(kind: str, phase: float, angle: float, face_left: bool) -> pygame
         s = _ice(phase)
     elif kind == "drain":
         s = _orb(phase, vfx.DRAIN)
+    elif kind == "ki":
+        s = _ki(phase)
+    elif kind == "water":
+        s = _water(phase)
     else:
         s = _orb(phase, SPIT)
     z = ART
@@ -336,7 +401,7 @@ class RangedShot:
         if k > 1:                                                           # esquiva: segue e cai
             over = k - 1
             y = b[1] + 900 * over * over
-        if self.kind in ("fireball", "ice", "drain"):
+        if self.kind in ("fireball", "ice", "drain", "ki", "water"):
             y += math.sin(k * 14) * 5
         dy = (b[1] - a[1]) - arc * 4 * (1 - 2 * k) if k <= 1 else 1800 * (k - 1)
         dx = (b[0] - a[0]) or 1
@@ -474,7 +539,8 @@ class RangedShot:
                 white.fill((255, 255, 255, 0), special_flags=pygame.BLEND_RGBA_MAX)
                 screen.blit(white, rect)
             if f is self.shooter and self.kind in MAGIC and self.kind != "spit" and t < arrive:
-                col = {"fireball": vfx.FIRE[2], "ice": vfx.ICE[2], "drain": vfx.DRAIN[1]}[self.kind]
+                col = {"fireball": vfx.FIRE[2], "ice": vfx.ICE[2], "drain": vfx.DRAIN[1], "ki": KI[2],
+                       "water": WATER[2]}.get(self.kind, vfx.FIRE[2])
                 pygame.draw.circle(screen, col, rect.center, 20 + int(30 * min(1, t / LAUNCH)), 3)
             rects[f.side] = rect
 
@@ -530,14 +596,14 @@ class RangedShot:
             x, y, _ = self._path(kj)
             sx, sy = x - cam, y
             fade = 1 - j / 10
-            if self.kind == "fireball":
-                col = vfx._ramp(vfx.FIRE, 0.2 + 0.8 * (1 - fade))
+            if self.kind in ("fireball", "ki"):
+                col = vfx._ramp(vfx.FIRE if self.kind == "fireball" else KI, 0.2 + 0.8 * (1 - fade))
                 r = int(2 + 4 * fade)
                 rr = random.Random(int(kj * 1000))
                 pygame.draw.rect(screen, col, (sx - 30 * self._dir() - r + rr.randint(-5, 5), sy - r + rr.randint(-5, 5), r * 2, r * 2))
-            elif self.kind == "ice":
+            elif self.kind in ("ice", "water"):
                 rr = random.Random(int(kj * 1000))
-                c = vfx.ICE[1 if j % 2 else 2]
+                c = (vfx.ICE if self.kind == "ice" else WATER)[1 if j % 2 else 2]
                 pygame.draw.rect(screen, c, (sx - 20 * self._dir() + rr.randint(-8, 8), sy + rr.randint(-10, 10), 4, 4))
                 if j % 3 == 0:
                     screen.set_at((int(sx) + rr.randint(-12, 12), int(sy) + rr.randint(-12, 12)), (255, 255, 255))

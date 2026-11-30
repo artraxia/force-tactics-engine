@@ -408,7 +408,7 @@ class Game:
         scene = WorldMapScene(self.world, self.state, self.sprites, self.screen.get_size(),
                               {k: d.name for k, d in defs.items()}, {k: d.intro for k, d in defs.items()},
                               self._terrain_cache[self.world.map_path], rewards=rewards,
-                              encounters=self.prefs.get("random_encounters", True))
+                              encounters=self.prefs.get("random_encounters", True), catalog=self.catalog)
         if message:
             scene.notify(message)
         return scene

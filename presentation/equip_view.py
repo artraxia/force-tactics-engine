@@ -301,7 +301,7 @@ class EquipView:
                                 if not self.focus_right else tr('Setas: item   Z: equipar   X: voltar'))
         hud.text(screen, hint, (foot.x + 10, foot.bottom - 20), hud.small, COLORS["muted"])
         if self.show_sheet:
-            hud.sheet(screen, BattleUnit(ch, (0, 0), "ally"), self.catalog)
+            hud.sheet(screen, BattleUnit(ch, (0, 0), "ally"), self.catalog, self.sprites)
 
 
 def _slot_kind(slot_id: str) -> str:

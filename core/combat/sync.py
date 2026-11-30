@@ -111,26 +111,41 @@ def combo_for(a: BattleUnit, b: BattleUnit) -> tuple[Combo, BattleUnit, BattleUn
     return None
 
 
-def _in_reach(unit: BattleUnit, target: BattleUnit, catalog: GameCatalog) -> bool:
+def _in_reach(unit: BattleUnit, target: BattleUnit, catalog: GameCatalog, battle_map=None,
+              casts: str | None = None) -> bool:
+    """O heroi alcanca o alvo NO SINCRONO: com a arma (o golpe sai com ela) ou, se ele abre com magia
+    (casts = preferencia da magia), com uma magia de dano que ele pode pagar e que chega ate o alvo.
+    Tecnicas (Tiro Focado, Kiai...) nao entram: o sincrono nao as usa."""
     lo, hi = weapon_range(unit)
     d = distance(unit.pos, target.pos)
     if lo <= d <= hi:
         return True
-    for sid, lv in known_spells(unit.character, catalog).items():
-        sp = catalog.get_spell(sid)
-        if sp.kind == "damage" and sp.target == "enemy" and sp.level(lv).min_range <= d <= sp.level(lv).max_range:
-            return True
-    return False
+    return casts is not None and _best_damage_spell(unit, catalog, casts, dist=d) is not None
 
 
-def targets_for(a: BattleUnit, b: BattleUnit, units: list[BattleUnit], catalog: GameCatalog) -> list[BattleUnit]:
+def _caster_pref(combo) -> str | None:
+    """Preferencia de magia do abridor (ou None se o abridor nao usa magia)."""
+    if combo.opener_kind not in ("spell", "drain"):
+        return None
+    return "drain" if combo.opener_kind == "drain" else "blaze"
+
+
+def targets_for(a: BattleUnit, b: BattleUnit, units: list[BattleUnit], catalog: GameCatalog,
+                battle_map=None) -> list[BattleUnit]:
+    """Inimigos que podem ser alvo do sincrono: ao alcance de pelo menos um dos dois da dupla."""
     from core.combat.stealth import hidden_from
-    return [u for u in units if u.is_alive and u.is_enemy_of(a) and not hidden_from(u, a)
-            and (_in_reach(a, u, catalog) or _in_reach(b, u, catalog))]
+    found = combo_for(a, b)
+    if not found:
+        return []
+    combo, opener, _ = found
+    pref = _caster_pref(combo)
+    return [u for u in units if u.is_alive and u.is_enemy_of(a) and not hidden_from(u, a) and not hidden_from(u, b)
+            and (_in_reach(a, u, catalog, battle_map, pref if a is opener else None)
+                 or _in_reach(b, u, catalog, battle_map, pref if b is opener else None))]
 
 
 def options(active: BattleUnit, units: list[BattleUnit], upcoming: list[BattleUnit], used: set,
-            catalog: GameCatalog) -> list[tuple[BattleUnit, Combo]]:
+            catalog: GameCatalog, battle_map=None) -> list[tuple[BattleUnit, Combo]]:
     """Parceiros disponiveis para o heroi da vez: [(parceiro, combo)]."""
     window = upcoming[:SYNC_WINDOW]
     out = []
@@ -147,7 +162,7 @@ def options(active: BattleUnit, units: list[BattleUnit], upcoming: list[BattleUn
         combo = found[0]
         if pair_key(active, b) in used:
             continue
-        if targets_for(active, b, units, catalog):
+        if targets_for(active, b, units, catalog, battle_map):
             out.append((b, combo))
     return out
 
@@ -164,7 +179,8 @@ def estimate(active: BattleUnit, partner: BattleUnit, target: BattleUnit, battle
     combo, opener, finisher = found
     total = 0.0
     if combo.opener_kind in ("spell", "drain"):
-        choice = _best_damage_spell(opener, catalog, prefer="drain" if combo.opener_kind == "drain" else "blaze")
+        choice = _best_damage_spell(opener, catalog, prefer="drain" if combo.opener_kind == "drain" else "blaze",
+                                    dist=distance(opener.pos, target.pos))
         if choice:
             sid, lv = choice
             total += formulas.spell_damage(opener, target, catalog.get_spell(sid).level(lv), battle_map, sid)
@@ -186,8 +202,8 @@ def ai_choice(active: BattleUnit, units: list[BattleUnit], upcoming: list[Battle
               battle_map, catalog: GameCatalog, rng: random.Random) -> tuple[BattleUnit, BattleUnit] | None:
     """(parceiro, alvo) para a IA, ou None. Sempre usa se derruba o alvo; senao, AI_USE_CHANCE% das vezes."""
     best = None
-    for partner, _ in options(active, units, upcoming, used, catalog):
-        for t in targets_for(active, partner, units, catalog):
+    for partner, _ in options(active, units, upcoming, used, catalog, battle_map):
+        for t in targets_for(active, partner, units, catalog, battle_map):
             est = estimate(active, partner, t, battle_map, units, catalog)
             kill = est >= t.character.hp
             score = (1 if kill else 0, t.character.hp if kill else est)   # derruba o mais forte possivel
@@ -231,14 +247,19 @@ class SyncOutcome:
         return [self.target] if self.killed else []
 
 
-def _best_damage_spell(unit: BattleUnit, catalog: GameCatalog, prefer: str = "") -> tuple[str, int] | None:
+def _best_damage_spell(unit: BattleUnit, catalog: GameCatalog, prefer: str = "",
+                       dist: int | None = None) -> tuple[str, int] | None:
+    """Melhor magia de dano que da para pagar (e, com dist, que alcanca essa distancia)."""
     best = None
     for sid, lv in known_spells(unit.character, catalog).items():
         sp = catalog.get_spell(sid)
-        if sp.kind != "damage" or sp.target != "enemy":
+        if sp.kind != "damage" or sp.target != "enemy" or sp.style == "strike" or sp.weapon_range:
             continue
         for level in range(lv, 0, -1):
-            if sp.level(level).mp <= unit.character.mp:
+            lvl = sp.level(level)
+            if dist is not None and not lvl.min_range <= dist <= lvl.max_range:
+                continue
+            if lvl.mp <= unit.character.mp:
                 score = sp.level(level).power + (100 if prefer and prefer in sid else 0)
                 if best is None or score > best[0]:
                     best = (score, sid, level)
@@ -277,7 +298,8 @@ def resolve_sync(active: BattleUnit, partner: BattleUnit, target: BattleUnit, ba
         reveal(u)
     # ----- abridor -----
     if combo.opener_kind in ("spell", "drain"):
-        choice = _best_damage_spell(opener, catalog, prefer="drain" if combo.opener_kind == "drain" else "blaze")
+        choice = _best_damage_spell(opener, catalog, prefer="drain" if combo.opener_kind == "drain" else "blaze",
+                                    dist=distance(opener.pos, target.pos))
         if choice:
             sid, lv = choice
             level = catalog.get_spell(sid).level(lv)

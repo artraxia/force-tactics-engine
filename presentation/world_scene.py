@@ -37,8 +37,11 @@ DIRS = {pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0), pygame.K_UP: (0, -1), py
 class WorldMapScene:
     def __init__(self, world: WorldMap, state: CampaignState, sprites: SpriteBank, screen_size: tuple[int, int],
                  battle_names: dict[str, str], battle_intros: dict[str, str], terrain,
-                 rewards: list[str] | None = None, encounters: bool = True, rng: random.Random | None = None):
+                 rewards: list[str] | None = None, encounters: bool = True, rng: random.Random | None = None,
+                 catalog=None):
         self.world, self.state, self.sprites, self.terrain = world, state, sprites, terrain
+        self.catalog = catalog
+        self.status = None                     # tela de status do elenco (tecla S)
         self.w, self.h = screen_size
         self.hud = Hud(screen_size)
         self.names, self.intros = battle_names, battle_intros
@@ -140,7 +143,16 @@ class WorldMapScene:
             if event.key in CONFIRM + CANCEL:
                 self.rewards = []
             return
+        if self.status is not None:
+            self.status.handle_key(event.key)
+            if self.status.done:
+                self.status = None
+            return
         if self.alert > 0:
+            return
+        if event.key == pygame.K_s and not self.walking and self.catalog is not None:
+            from presentation.status_view import StatusBrowser
+            self.status = StatusBrowser(self.state.party + self.state.reserve, self.catalog, self.sprites, self.hud)
             return
         if event.key in DIRS:
             self._queued = DIRS[event.key]
@@ -372,4 +384,8 @@ class WorldMapScene:
             hint = tr('Setas: andar   C: acampamento   ') + enc
         if self.message:
             hint = self.message
+        elif self.catalog is not None:
+            hint += tr('   S: status')
         hud.text(screen, hint, (panel.x + 12, panel.bottom - 22), hud.small, COLORS["muted"])
+        if self.status is not None:
+            self.status.draw(screen)

@@ -293,6 +293,9 @@ def complete_battle(state: CampaignState, defn: BattleDefinition, battle: Battle
     """
     for ch in state.party:
         ch.full_restore()
+    if battle is not None:                     # quem ficou de fora tambem evolui (core/events/reserve.py)
+        from core.events.reserve import train_reserve
+        train_reserve(state.everyone, battle)
     inv = state.inventory
     lines: list[str] = []
     from core.events.ngplus import GOLD_PER_CYCLE

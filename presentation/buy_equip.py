@@ -22,6 +22,18 @@ CANCEL = (pygame.K_x, pygame.K_ESCAPE)
 SLOT_INDEX = {slot_id: i for i, (slot_id, _, _) in enumerate(ALL_SLOTS)}
 
 
+def _slots_for(ch: Character, ref: ItemRef, catalog: GameCatalog) -> list[str]:
+    """Partes do corpo onde `ch` pode usar o item. Quem usa duas armas pode escolher a mao (principal ou 2a)."""
+    first = _slot_for(ch, ref, catalog)
+    if first != "weapon" or ref.kind != "weapon":
+        return [first] if first else []
+    w = catalog.get_weapon(ref.id, ref.upgrade)
+    two_handed = ch.weapon is not None and ch.char_class.hands(ch.weapon) == 2
+    if ch.weapon is not None and not two_handed and ch.can_offhand(w):
+        return ["weapon", "offhand"]
+    return ["weapon"]
+
+
 def _slot_for(ch: Character, ref: ItemRef, catalog: GameCatalog) -> str | None:
     """Parte do corpo onde `ch` usaria o item, ou None se nao pode usar."""
     if ref.kind == "weapon":
@@ -44,18 +56,22 @@ def _slot_for(ch: Character, ref: ItemRef, catalog: GameCatalog) -> str | None:
 
 class BuyEquipPanel:
     def __init__(self, party: list[Character], reserve: list[Character], inventory: Inventory,
-                 catalog: GameCatalog, sprites: SpriteBank, screen_size: tuple[int, int], ref: ItemRef):
+                 catalog: GameCatalog, sprites: SpriteBank, screen_size: tuple[int, int], ref: ItemRef,
+                 title: str | None = None):
         self.inv, self.catalog, self.sprites, self.ref = inventory, catalog, sprites, ref
+        self.title = title                                # None = "Comprou X! Equipar em quem?" (loja)
         self.party = party
         self.w, self.h = screen_size
         self.hud = Hud(screen_size)
         everyone = list(party) + list(reserve)
         self.view = EquipView(everyone, inventory, catalog, sprites, screen_size)
-        self.cands: list[tuple[int, int]] = []          # (indice em everyone, indice do slot)
+        self.cands: list[tuple[int, int]] = []          # (indice em everyone, indice do slot escolhido)
+        self.hands: list[list[int]] = []                 # maos possiveis de cada candidato (Cima/Baixo troca)
         for i, ch in enumerate(everyone):
-            slot = _slot_for(ch, ref, catalog)
-            if slot is not None:
-                self.cands.append((i, SLOT_INDEX[slot]))
+            slots = _slots_for(ch, ref, catalog)
+            if slots:
+                self.hands.append([SLOT_INDEX[sl] for sl in slots])
+                self.cands.append((i, self.hands[-1][0]))
         self.index = 0
         if self.cands:                                    # comeca em quem mais ganha (grupo em campo desempata)
             self.index = max(range(len(self.cands)),
@@ -115,6 +131,10 @@ class BuyEquipPanel:
             self.index = (self.index - 1) % len(self.cands)
         elif event.key == pygame.K_RIGHT:
             self.index = (self.index + 1) % len(self.cands)
+        elif event.key in (pygame.K_UP, pygame.K_DOWN) and len(self.hands[self.index]) > 1:
+            who, slot = self.cands[self.index]
+            opts = self.hands[self.index]
+            self.cands[self.index] = (who, opts[(opts.index(slot) + 1) % len(opts)])     # mao principal <-> 2a mao
         elif event.key in CONFIRM:
             self._equip()
         elif event.key in CANCEL:
@@ -133,7 +153,8 @@ class BuyEquipPanel:
         box = pygame.Rect(40, 30, self.w - 80, self.h - 60)
         hud.box(screen, box)
         name = self.ref.name(self.catalog)
-        hud.text(screen, tr('Comprou {name}!  Equipar em quem?', name=name), (box.x + 16, box.y + 12), hud.title, COLORS["path"])
+        hud.text(screen, self.title or tr('Comprou {name}!  Equipar em quem?', name=name), (box.x + 16, box.y + 12),
+                 hud.title, COLORS["path"])
         ch, cur, new, ghost, replaced = self.compare()
         party_txt = "" if ch in self.party else tr('  (reserva)')
         hud.text_right(screen, f"<  {self.index + 1}/{len(self.cands)}  >", (box.right - 16, box.y + 16), hud.font,
@@ -160,6 +181,8 @@ class BuyEquipPanel:
         hud.text(screen, tr('{name}  Nv {level}', name=ch.char_class.name, level=ch.level), (info_x, top + 34), hud.font, COLORS["muted"])
         slot_label = self.view.slot[2]
         hud.text(screen, f"{slot_label}: {replaced}", (info_x, top + 62), hud.font)
+        if len(self.hands[self.index]) > 1:
+            hud.text_right(screen, tr('Cima/Baixo: trocar de mao'), (box.right - 16, top + 64), hud.small, COLORS["path"])
         if replaced not in ("-", tr('(duas maos)')):
             hud.text(screen, tr('({replaced} volta ao inventario)', replaced=replaced), (info_x, top + 84), hud.small, COLORS["muted"])
         stat, d = self._main_delta(cur, new, ch)
@@ -201,5 +224,8 @@ class BuyEquipPanel:
             nm = hud.small.render(who.name[:9], True, COLORS["text"] if who in self.party else COLORS["muted"])
             screen.blit(nm, nm.get_rect(midtop=(cx, strip.y + 24 + s)))
         self._select(self.index)
-        hud.text(screen, tr('<- ->: outro personagem    Z: equipar agora    X: guardar no inventario'),
+        hint = tr('<- ->: outro personagem    Z: equipar agora    X: guardar no inventario')
+        if len(self.hands[self.index]) > 1:
+            hint = tr('<- ->: personagem   Cima/Baixo: mao   Z: equipar   X: guardar')
+        hud.text(screen, hint,
                  (box.x + 16, box.bottom - 26), hud.small, COLORS["muted"])

@@ -111,3 +111,49 @@ def test_ai_sync_can_be_disabled():
     b.ai_sync = False
     out = b.execute_ai_action(ai.AIPlan(unit=w1, destination=w1.pos, path=[w1.pos], action="attack", target=hero))
     assert not hasattr(out, "combo")
+
+
+def test_sync_target_must_be_in_reach_of_a_partner_with_a_usable_attack():
+    """Magia sem MP nao conta como alcance; o alvo e validado tambem por dentro do jogo."""
+    import random as _r
+    from pathlib import Path as _P
+    from core.characters import GameCatalog as _GC, create_character as _cc
+    from core.combat import BattleUnit as _BU
+    from core.combat.sync import _in_reach, targets_for
+    cat = _GC.from_dir(_P(__file__).resolve().parent.parent / "data")
+
+    def mk(n, c, pos, team="ally", w=None):
+        return _BU(_cc(cat, n, c, 10, _r.Random(1), weapon=w), pos, team)
+    aldo, elias = mk("Aldo", "warrior", (5, 5), w="short_sword"), mk("Elias", "mage", (6, 5), w="wooden_staff")
+    near, mag, far = mk("G1", "goblin", (4, 5), "enemy"), mk("G2", "goblin", (8, 5), "enemy"), mk("G3", "goblin", (12, 5), "enemy")
+    units = [aldo, elias, near, mag, far]
+    assert [t.name for t in targets_for(aldo, elias, units, cat)] == ["G1", "G2"]
+    elias.character.mp = 0
+    assert not _in_reach(elias, mag, cat)                                   # sem MP: a magia nao alcanca
+    assert [t.name for t in targets_for(aldo, elias, units, cat)] == ["G1"]
+
+
+def test_battle_refuses_sync_target_out_of_reach():
+    import pytest
+    mage, barb = unit("mage", (0, 0)), unit("barbarian", (1, 0))
+    near, far = unit("orc", (2, 0), "enemy"), unit("goblin", (7, 7), "enemy")
+    b = battle_with([mage, barb, near, far])
+    assert far not in b.sync_targets(barb)
+    with pytest.raises(ValueError):
+        b.sync_attack(barb, far)
+
+
+def test_sync_reach_ignores_technique_range_bonus():
+    """Prints do usuario: Rica (Tiro Focado +2) e Liliana (Tiro Sangrento 2-5) / Denis (Kiai 1-3) nao alcancam
+    pelo sincrono alem da arma: o sincrono so usa a arma (ou a magia do abridor mago)."""
+    from core.combat.sync import targets_for
+    rica = unit("archer", (5, 8), weapon="short_bow", level=12)
+    claudius = unit("knight", (5, 7), level=12)
+    rica.sp = claudius.sp = 99
+    witch, elf, near = unit("goblin", (2, 6), "enemy"), unit("goblin", (5, 3), "enemy"), unit("goblin", (5, 5), "enemy")
+    units = [rica, claudius, witch, elf, near]
+    assert targets_for(rica, claudius, units, CAT) == [near]                 # 3 casas: no alcance do arco
+    lili = unit("bard", (6, 8), weapon="short_bow", level=12)
+    denis = unit("monk", (5, 8), level=12)
+    far = unit("goblin", (5, 4), "enemy")                                   # 4 do Denis, 4/5 da Liliana
+    assert far not in targets_for(lili, denis, [lili, denis, far], CAT)

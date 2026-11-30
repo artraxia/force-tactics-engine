@@ -203,4 +203,4 @@ class PartySelectScene:
             hint = tr('Setas: escolher   Z: marcar   L: lider   C: ficha   Enter: confirmar') + (tr('   X: voltar') if self.can_cancel else "")
         hud.text(screen, hint, (foot.x + 10, foot.bottom - 24), hud.small, COLORS["muted"])
         if self.show_sheet and ch:
-            hud.sheet(screen, BattleUnit(ch, (0, 0), "ally"), self.catalog)
+            hud.sheet(screen, BattleUnit(ch, (0, 0), "ally"), self.catalog, self.sprites)

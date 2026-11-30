@@ -1198,7 +1198,7 @@ class BattleScene:
         self.hud.turn_strip(screen, self.battle.round, self.active, self.battle.upcoming(7),
                             self.defn.objective.describe())
         if self.show_sheet and self.focused_unit():
-            self.hud.sheet(screen, self.focused_unit(), self.catalog)
+            self.hud.sheet(screen, self.focused_unit(), self.catalog, self.sprites)
         if self.mode == Mode.INTRO:
             self.hud.title_card(screen, self.defn.name, [self.defn.intro, tr('Objetivo: {describe}', describe=self.defn.objective.describe()),
                                                           "", tr('Z para comecar')])

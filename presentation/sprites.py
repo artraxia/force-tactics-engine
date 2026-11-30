@@ -161,13 +161,15 @@ def pose(self: SpriteBank, class_id: str, team: str, index: int, face_left: bool
     key = ("pose", class_id, team, index % STRIP_FRAMES, face_left, scale, hd is not None, tech)
     if key not in self._cache:
         size = strip.get_height()
-        surf = strip.subsurface(((index % STRIP_FRAMES) * size, 0, size, size)).copy()
+        # quadros largos (folha de tecnicas com golpes largos): a folha tem 12 quadros mais largos que altos
+        fw = strip.get_width() // STRIP_FRAMES if strip.get_width() // size > STRIP_FRAMES else size
+        surf = strip.subsurface(((index % STRIP_FRAMES) * fw, 0, fw, size)).copy()
         if team != "ally" and class_id not in NO_TINT:
             surf = _enemy_tint(surf)
         if face_left:
             surf = pygame.transform.flip(surf, True, False)
         if scale != 1:
-            surf = pygame.transform.scale(surf, (size * scale, size * scale))
+            surf = pygame.transform.scale(surf, (fw * scale, size * scale))
         self._cache[key] = surf
     return self._cache[key]
 

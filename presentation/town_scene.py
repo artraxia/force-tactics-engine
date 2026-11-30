@@ -64,6 +64,7 @@ class Mode(Enum):
     CHURCH = auto()
     BARRACKS = auto()
     EQUIP = auto()
+    CHEST = auto()       # bau: tudo o que esta guardado (nao equipado), mais novos primeiro, comparado ao equipado
 
 
 class TownScene:
@@ -83,16 +84,20 @@ class TownScene:
         self.sub_index = 0
         self.tab = 0                     # loja: 0 comprar / 1 vender ; ferreiro: 0 aprimorar / 1 reforjar
         self.shop_kind = "weapons"
+        self.chest_filter = 0            # bau: 0 tudo / 1 armas / 2 equipamentos / 3 itens
         self.message = ""
         self.rewards = rewards or []     # relatorio da batalha anterior (mostrado na chegada)
         self.equip: EquipView | None = None
         self.buy_equip = None            # painel "equipar agora?" depois de comprar arma/equipamento
+        self.status = None               # tela de status do elenco (menu "Status")
         self.t = 0.0
         self.main_items = [(tr('Loja de Armas'), "weapons"), (tr('Loja de Armaduras'), "armors"), (tr('Loja de Itens'), "items"),
                            (tr('Ferreiro'), "forge"),
-                           (tr('Igreja'), "church"), (tr('Quartel (equipar)'), "barracks"), (tr('Seguir viagem'), "depart")]
+                           (tr('Igreja'), "church"), (tr('Bau'), "chest"), (tr('Quartel (equipar)'), "barracks"),
+                           (tr('Status'), "status"), (tr('Seguir viagem'), "depart")]
         if self.camp:     # acampamento: sem lojas nem ferreiro
-            self.main_items = [(tr('Quartel (equipar)'), "barracks"), (tr('Igreja'), "church"), (tr('Voltar ao mapa'), "depart")]
+            self.main_items = [(tr('Bau'), "chest"), (tr('Quartel (equipar)'), "barracks"), (tr('Status'), "status"),
+                               (tr('Igreja'), "church"), (tr('Voltar ao mapa'), "depart")]
 
     # ---------- consultas ----------
     @property
@@ -132,6 +137,26 @@ class TownScene:
                 rows.append((ref.name(self.catalog), f"{sell_price(ref, self.catalog)}", True, i))
         return rows
 
+    CHEST_FILTERS = ((None, "Tudo"), ("weapon", "Armas"), ("accessory", "Equipamentos"), ("consumable", "Itens"))
+
+    def chest_rows(self) -> list[tuple[str, str, bool, object]]:
+        """Bau: itens guardados, os mais novos primeiro. Em destaque (claro) o que melhora alguem do grupo;
+        a direita, quem mais ganha. Consumiveis mostram o efeito."""
+        kind = self.CHEST_FILTERS[self.chest_filter][0]
+        rows = []
+        for ref in reversed(self.inv.items):           # o inventario cresce no fim: de tras para frente = mais novo
+            if kind and ref.kind != kind:
+                continue
+            if ref.kind == "consumable":
+                rows.append((ref.name(self.catalog), consumable_effect(self.catalog.get_consumable(ref.id)), True, ref))
+                continue
+            best = max(self._compare_cells(ref), key=lambda c: c[1], default=None)
+            if best is not None and best[1] > 0:
+                rows.append((ref.name(self.catalog), tr('{label} {name}', label=best[2], name=best[0].name), True, ref))
+            else:
+                rows.append((ref.name(self.catalog), tr('nao melhora ninguem') if best else tr('ninguem usa'), False, ref))
+        return rows
+
     def forge_rows(self) -> list[tuple[str, str, bool, object]]:
         """Armas equipadas pelo grupo e no inventario. payload = ("party", idx) | ("inv", idx)."""
         rows = []
@@ -169,6 +194,8 @@ class TownScene:
             return self.forge_rows()
         if self.mode == Mode.CHURCH:
             return self.church_rows()
+        if self.mode == Mode.CHEST:
+            return self.chest_rows()
         if self.mode == Mode.BARRACKS:
             rows = [(tr('Formacao do grupo'), tr('{len} em campo, {len2} na reserva', len=len(self.state.party), len2=len(self.state.reserve)), True, ("formation", None))]
             rows += [(tr('{name}  {name2} Nv {level}', name=ch.name, name2=ch.char_class.name, level=ch.level), "", True, i)
@@ -189,6 +216,11 @@ class TownScene:
             self.mode = Mode.CHURCH
         elif key == "barracks":
             self.mode = Mode.BARRACKS
+        elif key == "chest":
+            self.mode = Mode.CHEST
+        elif key == "status":
+            from presentation.status_view import StatusBrowser
+            self.status = StatusBrowser(self.state.party + self.state.reserve, self.catalog, self.sprites, self.hud)
         elif key == "depart":
             self.request = "depart"
 
@@ -197,6 +229,18 @@ class TownScene:
         if not rows:
             return
         name, _, enabled, payload = rows[self.sub_index]
+        if self.mode == Mode.CHEST:                  # equipar direto do bau (o item trocado volta ao bau)
+            if payload.kind in ("weapon", "accessory"):
+                from presentation.buy_equip import BuyEquipPanel
+                panel = BuyEquipPanel(self.state.party, self.state.reserve, self.inv, self.catalog, self.sprites,
+                                      (self.w, self.h), payload, title=tr('{name}: equipar em quem?', name=name))
+                if panel.cands:
+                    self.buy_equip = panel
+                else:
+                    self.message = tr('Ninguem do grupo pode usar {name}.', name=name)
+            else:
+                self.message = tr('Consumiveis sao entregues aos herois no Quartel.')
+            return
         if self.mode == Mode.SHOP:
             if self.tab == 0:
                 reason = can_buy(self.inv, payload, self.catalog, self.discount)
@@ -270,6 +314,11 @@ class TownScene:
             if key in CONFIRM + CANCEL:
                 self.rewards = []
             return
+        if self.status is not None and event.type == pygame.KEYDOWN:
+            self.status.handle_key(event.key)
+            if self.status.done:
+                self.status = None
+            return
         if self.buy_equip is not None:
             self.buy_equip.handle_event(event)
             if self.buy_equip.done:
@@ -298,6 +347,10 @@ class TownScene:
             self.sub_index = (self.sub_index + 1) % len(rows)
         elif key in (pygame.K_LEFT, pygame.K_RIGHT) and self.mode in (Mode.SHOP, Mode.FORGE):
             self.tab, self.sub_index, self.message = 1 - self.tab, 0, ""
+        elif key in (pygame.K_LEFT, pygame.K_RIGHT) and self.mode == Mode.CHEST:
+            step = -1 if key == pygame.K_LEFT else 1
+            self.chest_filter = (self.chest_filter + step) % len(self.CHEST_FILTERS)
+            self.sub_index, self.message = 0, ""
         elif key in CONFIRM:
             self._confirm_row()
 
@@ -361,28 +414,30 @@ class TownScene:
         hint = {Mode.MAIN: tr('Setas: escolher   Z: entrar'),
                 Mode.SHOP: tr('<- ->: comprar/vender   Z: confirmar   X: voltar'),
                 Mode.FORGE: tr('<- ->: aprimorar/reforjar   Z: confirmar   X: voltar'),
-                Mode.CHURCH: tr('Z: confirmar   X: voltar'), Mode.BARRACKS: tr('Z: equipar / formacao   X: voltar')}[self.mode]
+                Mode.CHURCH: tr('Z: confirmar   X: voltar'), Mode.BARRACKS: tr('Z: equipar / formacao   X: voltar'),
+                Mode.CHEST: tr('<- ->: filtrar   Z: equipar em alguem   X: voltar')}[self.mode]
         hud.text(screen, hint, (foot.x + 10, foot.bottom - 20), hud.small, COLORS["muted"])
 
         if self.rewards:
             hud.title_card(screen, tr('Recompensas da batalha'), self.rewards + ["", tr('Z para continuar')])
         if self.buy_equip is not None:
             self.buy_equip.draw(screen)
+        if self.status is not None:
+            self.status.draw(screen)
 
     def _selected_shop_ref(self):
-        """Produto destacado na aba Comprar (para a previa no quadro da esquerda)."""
-        if self.mode != Mode.SHOP or self.tab != 0:
+        """Produto destacado na aba Comprar ou no bau (para a previa no quadro da esquerda)."""
+        if not ((self.mode == Mode.SHOP and self.tab == 0) or self.mode == Mode.CHEST):
             return None
         rows = self.rows()
         if not rows or not 0 <= self.sub_index < len(rows):
             return None
         return rows[self.sub_index][3]
 
-    def _draw_shop_preview(self, screen, box, ref) -> bool:
-        """Quadro da esquerda na loja. Arma: quem pode usar e a mudanca de ATQ. Acessorio: o grupo e o status
-        que mais muda. Consumivel: o efeito (igual para todos) no lider. Devolve False se nao ha previa."""
+    def _compare_cells(self, ref) -> list[tuple]:
+        """(personagem, ganho, rotulo, troca) de quem pode usar a arma/equipamento, contra o que usa hoje."""
         if ref.kind == "weapon":
-            w = self.catalog.get_weapon(ref.id)
+            w = self.catalog.get_weapon(ref.id, ref.upgrade)
             cells = []
             for c in self.state.party + self.state.reserve:
                 if c.can_equip(w):
@@ -398,6 +453,22 @@ class TownScene:
                     stat, d = ("MAG", after.magic_power - c.stats.magic_power) if w.magic and c.char_class.uses_magic \
                         else (tr("ATQ"), after.attack - c.stats.attack)
                     cells.append((c, d, f"{d:+d} {stat}" if d else "=", c.offhand is not None))
+            return cells
+        if ref.kind == "accessory":
+            acc = self.catalog.get_accessory(ref.id)
+            out = []
+            for c in self.state.party + self.state.reserve:
+                if c.can_wear(acc):
+                    stat, d = _main_change(c.stats, c.stats_with_accessory(acc), c.char_class.uses_magic)
+                    out.append((c, d, f"{d:+d} {stat}" if d else "=", c.free_slot(acc) is None))
+            return out
+        return []
+
+    def _draw_shop_preview(self, screen, box, ref) -> bool:
+        """Quadro da esquerda na loja. Arma: quem pode usar e a mudanca de ATQ. Acessorio: o grupo e o status
+        que mais muda. Consumivel: o efeito (igual para todos) no lider. Devolve False se nao ha previa."""
+        if ref.kind == "weapon":
+            cells = self._compare_cells(ref)
             mixed = any(c[2].endswith("MAG") for c in cells)
             self._draw_hero_cells(screen, box, tr('Quem pode usar') if mixed else tr('Quem pode usar (ATQ)'), cells)
             return True
@@ -543,16 +614,17 @@ class TownScene:
             pygame.draw.line(screen, COLORS["panel_border"], area.bottomleft, area.bottomright, 2)
             panel = pygame.Rect(panel.x, area.bottom, panel.w, panel.bottom - area.bottom)
         titles = {Mode.SHOP: [tr('Comprar'), tr('Vender')], Mode.FORGE: [tr('Aprimorar'), tr('Reforjar')],
+                  Mode.CHEST: [tr(t) for _, t in self.CHEST_FILTERS],
                   Mode.CHURCH: [tr('Igreja')], Mode.BARRACKS: [tr('Quem vai equipar?')]}[self.mode]
         x = panel.x + 12
         for i, t in enumerate(titles):
-            on = i == self.tab or len(titles) == 1
+            on = i == (self.chest_filter if self.mode == Mode.CHEST else self.tab) or len(titles) == 1
             r = hud.text(screen, t, (x, panel.y + 10), hud.font, COLORS["path"] if on else COLORS["disabled"])
             x = r.right + 24
         rows = self.rows()
         if not rows:
             hud.text(screen, tr('(vazio)'), (panel.x + 12, panel.y + 40), hud.small, COLORS["muted"])
-        detail_h = ICON_BOX + 16 if self.mode == Mode.SHOP else 56
+        detail_h = ICON_BOX + 16 if self.mode in (Mode.SHOP, Mode.CHEST) else 56
         visible = max(3, (panel.h - 40 - detail_h) // 24)
         start = max(0, min(self.sub_index - visible + 1, len(rows) - visible))
         for row, (name, price, enabled, _) in enumerate(rows[start:start + visible]):
@@ -563,7 +635,7 @@ class TownScene:
             price_w = hud.small.size(price)[0] + 12 if price else 0
             hud.text(screen, _fit(hud.font, name, panel.w - 28 - price_w), (panel.x + 14, y), hud.font, color)
             hud.text_right(screen, price, (panel.right - 14, y + 3), hud.small, color)
-        if self.mode == Mode.SHOP and rows:
+        if self.mode in (Mode.SHOP, Mode.CHEST) and rows:
             self._draw_item_details(screen, panel, rows[self.sub_index][3])
         elif self.mode == Mode.FORGE and rows:
             self._draw_forge_details(screen, panel, rows[self.sub_index][3])
@@ -598,7 +670,7 @@ class TownScene:
                       COLORS["good"] if ok else COLORS["bad"])
 
     def _draw_item_details(self, screen, panel, payload) -> None:
-        ref = payload if self.tab == 0 else self.inv.items[payload]
+        ref = payload if isinstance(payload, ItemRef) else self.inv.items[payload]
         top = panel.bottom - ICON_BOX - 10
         pygame.draw.line(screen, COLORS["panel_border"], (panel.x + 6, top - 4), (panel.right - 6, top - 4))
         # quadrado com a imagem do item; o texto vai a direita

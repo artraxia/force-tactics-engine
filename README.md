@@ -39,6 +39,9 @@ por simulação. Ao vencer o chefe do capítulo, a demo termina e libera o Novo 
 - **Resultado na tela lateral** (`presentation/result_box.py`): derrotados, ouro, itens, XP e subidas de nível aparecem na própria cena, que só fecha quando o jogador confirma.
 - **Tela lateral de suporte** (`presentation/support_scene.py`): curas, reforços e ressurreição também ganham a cena lateral, com HP enchendo, halo colorido por atributo e o caído se levantando.
 - **Cantos sintetizados** (`tools/chant16.py`): voz feminina com sílabas de sonoridade celta, harpa, bordão e eco de salão de pedra para as canções da bardo (Rosc Catha, Dança do Bardo, Cétal Íce).
+- **Tela de status** (`presentation/status_view.py`): personagem grande e animado, atributos com barras, combate, equipamento com ícones.
+- **Reserva que evolui** (`core/events/reserve.py`): quem não lutou ganha parte do XP e acompanha o grupo.
+- **Baú**: inventário num lugar só, comparado ao equipamento atual, com equipar direto.
 - **Exploração procedural** (`core/events/encounter.py`): encontros gerados a partir das fases do capítulo, com orçamento de nível e XP que se ajusta ao nível do grupo; baús com tabela de raridade por capítulo.
 - **IA** de inimigos (técnicas, magias, bomba de fumaça e furtividade) e **autoplay** IA × IA.
 - **Balanceamento por simulação**: calibração tela a tela (`tools/balance_report_screens.py`), campanha inteira (`tools/autoplay.py`) e campanha com encontros (`tools/sim_encounters.py`). Dificuldade geral em `data/campaign.json` (`enemy_stat_pct`).
@@ -95,7 +98,7 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
   Curas rendem 5 + 30 × (HP curado ÷ HP máximo do aliado); ressuscitar rende 30 + a mesma parte.
 - **Denis**: Mawashi Geri e Kiai do Dragão 2 são golpes em área com força total em um alvo, dividida entre os
   alvos quando pegam vários.
-- **C** ficha da unidade · **F5** salva a batalha (início do turno de um aliado) · **F9** carrega.
+- **C** tela de status da unidade (personagem grande, atributos com barras, combate, equipamento, magias e itens) · **F5** salva a batalha (início do turno de um aliado) · **F9** carrega.
 - **M** liga/desliga a música. Trilha original em `assets/music/`: versão **16 bits** com sabor medieval-celta
   (síntese FM estilo Mega Drive — rabeca, flauta, harpa, gaita de foles, bodhrán; `python tools/music16.py`)
   e a versão 8 bits de reserva (`tools/chiptune.py`). Título, batalha (Marcha da Força), cidade (jiga em 6/8) e fanfarra de vitória (toca uma vez ao vencer).
@@ -119,6 +122,9 @@ O texto-fonte é o português; as traduções ficam em `data/i18n/en.json` e pas
 - As batalhas da rota (incluindo as de chefe) continuam fixas. Entre elas, cada passo fora das cidades pode
   iniciar um **encontro aleatório**: mais raro na estrada, mais comum na mata e nas dunas, e bem mais comum na
   **zona perigosa** perto dos baús (inimigos 2 níveis acima).
+- **Reserva evolui**: a cada vitória, quem não lutou ganha 50% da média de XP dos escalados e nunca fica mais de
+  2 níveis abaixo do escalado mais fraco (sem promover, para no nível de promoção). `core/events/reserve.py`
+- **S** abre a tela de status do elenco (**<- ->** troca de herói); na cidade e no acampamento, menu **Status**.
 - Encontros rendem 60% do ouro e da XP de uma fase normal; a XP cai quando o grupo já está acima do nível esperado
   (quem explora ganha folga, sem passar o rodo nos chefes). Dá para **Fugir** pelo menu de ação (chance pela
   destreza do grupo contra a dos inimigos; falhar gasta o turno). Fuga deixa o grupo no lugar; derrota num
@@ -133,6 +139,9 @@ a primeira batalha tem 6 vagas (sugestão: 6), a segunda 9. Quem fica de fora va
 equipado e trocado na cidade.
 
 **Na cidade (antes de cada batalha):**
+- **Baú** (cidade e acampamento): todos os itens guardados (não equipados) num lugar só, os mais novos primeiro.
+  **<- ->** filtra (Tudo, Armas, Equipamentos, Itens); à direita, quem mais ganha com o item (os que não melhoram
+  ninguém ficam apagados). **Z** abre a comparação e equipa em quem você escolher; o item trocado volta ao baú.
 - **Loja de Armas / Loja de Itens**: **← →** alternam comprar/vender; o desconto vem do Carisma do líder.
 - **Ferreiro**: aprimora armas (+1 a +5) gastando ouro e materiais (minério, aço, mithril, cristal de mana);
   **← →** troca para Reforjar (arma de aço +5 + Pedra da Alma vira lendária).

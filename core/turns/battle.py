@@ -70,7 +70,9 @@ class Battle:
         self._queue: list[BattleUnit] = []
         self.current: BattleUnit | None = None
         self.turn_origin: Pos | None = None
-        self.events: list[tuple] = []      # ("puppet_rise", unidade, turnos) / ("puppet_explode", unidade, atordoados)
+        self.events: list[tuple] = []
+        # nivel e XP dos herois no inicio da batalha: base da XP da reserva (core/events/reserve.py)
+        self.xp_start = {u.character.name: (u.character.level, u.character.xp) for u in units if u.team == "ally"}      # ("puppet_rise", unidade, turnos) / ("puppet_explode", unidade, atordoados)
 
     # ---------- consultas ----------
     def living(self) -> list[BattleUnit]:
@@ -211,6 +213,7 @@ class Battle:
                           for u in self.units if u.damage_by},
             "kill_credited": [index[u] for u in self.units if u.kill_credited],
             "sync_used": sorted(self.sync_used),
+            "xp_start": {k: list(v) for k, v in self.xp_start.items()},
         }
 
     def restore_turn_state(self, data: dict[str, Any]) -> None:
@@ -220,6 +223,8 @@ class Battle:
         self.turn_origin = tuple(data["turn_origin"]) if data["turn_origin"] else None
         self.fallen = {self.units[int(i)]: r for i, r in data.get("fallen", {}).items()}
         self.sync_used = set(data.get("sync_used", []))
+        if "xp_start" in data:
+            self.xp_start = {k: tuple(v) for k, v in data["xp_start"].items()}
         for i, bl in data.get("buffs", {}).items():
             self.units[int(i)].buffs = [dict(b) for b in bl]
         for u in self.units:
@@ -415,11 +420,11 @@ class Battle:
         from core.combat.sync import options
         if self.current is None:
             return []
-        return options(self.current, self.living(), self.upcoming(), self.sync_used, self.catalog)
+        return options(self.current, self.living(), self.upcoming(), self.sync_used, self.catalog, self.map)
 
     def sync_targets(self, partner: BattleUnit) -> list[BattleUnit]:
         from core.combat.sync import targets_for
-        return targets_for(self.current, partner, self.living(), self.catalog)
+        return targets_for(self.current, partner, self.living(), self.catalog, self.map)
 
     def sync_attack(self, partner: BattleUnit, target: BattleUnit):
         """Ataque sincrono: o parceiro gasta o turno dele (sai da fila da rodada)."""
@@ -431,6 +436,8 @@ class Battle:
         from core.combat.sync import pair_key, resolve_sync
         if partner not in [p for p, _ in self.sync_options()]:
             raise ValueError("Esse parceiro nao pode fazer ataque sincrono agora")
+        if target not in self.sync_targets(partner):          # alvo fora do alcance dos dois: recusa
+            raise ValueError("Alvo fora do alcance da dupla")
         outcome = resolve_sync(self.current, partner, target, self.map, self.living(), self.catalog, self.rng)
         self.sync_used.add(pair_key(self.current, partner))
         if self.current.team == "enemy":

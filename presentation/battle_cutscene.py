@@ -187,7 +187,8 @@ class BattleCutscene:
         kind = "hit" if outcome.style == "strike" else "spell"
         effect = vfx.TECH_VFX.get(outcome.spell_id) if outcome.style == "strike" else vfx.SPELL_VFX.get(outcome.spell_id)
         dist = distance(caster.pos, target.pos)
-        proj = ranged.SPELL_PROJECTILE.get(effect) if dist >= 2 and not follow else None
+        proj = ranged.SPELL_PROJECTILE_BY_SPELL.get(outcome.spell_id, ranged.SPELL_PROJECTILE.get(effect)) \
+            if dist >= 2 and not follow and effect else None
         weapon_tech = outcome.style == "strike" and caster.character.weapon is not None \
             and caster.character.weapon.type != "fist"            # tecnica de arma (ladino): golpe/tiro da arma
         label = str(e.amount)

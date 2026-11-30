@@ -269,60 +269,7 @@ class Hud:
             screen.blit(surf, r)
 
     # ---------- ficha ----------
-    def sheet(self, screen, unit: BattleUnit, catalog: GameCatalog) -> None:
-        from core.combat.skill_points import max_sp, uses_sp
-        ch, st = unit.character, unit.character.stats
-        shade = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-        shade.fill((0, 0, 0, 140))
-        screen.blit(shade, (0, 0))
-        box = pygame.Rect(0, 0, 440, 412)
-        box.center = (self.map_w // 2, self.map_h // 2)
-        self.box(screen, box)
-
-        x, y = box.x + 18, box.y + 14
-        side = tr('Aliado') if unit.team == "ally" else tr('Inimigo')
-        self.text(screen, f"{ch.name}  ({side})", (x, y), self.title)
-        promo = ""
-        if ch.char_class.promotes_to:
-            promo = tr('  -  promove no Nv {promotion_level}', promotion_level=ch.char_class.promotion_level)
-        elif ch.is_promoted:
-            promo = tr('  -  promovido')
-        self.text(screen, tr('{name}  Nv {level}  XP {xp}/{XP_PER_LEVEL}{promo}', name=ch.char_class.name, level=ch.level, xp=ch.xp, XP_PER_LEVEL=XP_PER_LEVEL, promo=promo),
-                  (x, y + 28), self.font, COLORS["muted"])
-
-        y1 = y + 62
-        self.text(screen, tr('Atributos'), (x, y1), self.font, COLORS["path"])
-        eff = ch.effective_attributes
-        for i, a in enumerate(Attribute):
-            row_y = y1 + 24 + i * 22
-            bonus = eff[a] - ch.attributes[a]
-            self.text(screen, a.value, (x, row_y), self.font, COLORS["muted"])
-            self.text(screen, ATTRIBUTE_NAMES[a], (x + 40, row_y))
-            self.text_right(screen, str(eff[a]), (x + 175, row_y))
-            if bonus:
-                self.text(screen, f"(+{bonus})", (x + 182, row_y), self.font, COLORS["good"])
-
-        x2 = box.x + 240
-        self.text(screen, tr('Derivados'), (x2, y1), self.font, COLORS["path"])
-        derived = [
-            ("HP", f"{ch.hp}/{st.max_hp}"),
-            ("SP", f"{unit.sp}/{max_sp(unit)}") if uses_sp(unit) else ("MP", f"{ch.mp}/{st.max_mp}"),
-            (tr('Ataque'), st.attack), (tr('Defesa'), st.defense), (tr('Poder mag.'), st.magic_power),
-            (tr('Agilidade'), st.agility), (tr('Acerto'), st.hit), (tr('Esquiva'), st.evasion),
-            (tr('Critico'), f"{st.crit}%"), ("MOV", st.mov), (tr('Aura lider'), f"+{st.leadership_aura}"),
-        ]
-        for i, (label, value) in enumerate(derived):
-            self.text(screen, label, (x2, y1 + 24 + i * 20), self.small)
-            self.text(screen, str(value), (x2 + 110, y1 + 24 + i * 20), self.small)
-
-        ye = box.bottom - 94
-        weapon = ch.weapon
-        w_txt = (tr('{display_name} (alc. {min_range}-{max_range})', display_name=weapon.display_name, min_range=weapon.min_range, max_range=weapon.max_range) if weapon else "-")
-        self.text(screen, tr('Arma: {w_txt}', w_txt=w_txt), (x, ye))
-        eq_txt = ", ".join(a.name for a in ch.equipment.values()) or "-"
-        self.text(screen, tr('Equip.: {eq_txt}', eq_txt=eq_txt)[:70], (x, ye + 22))
-        spells = known_spells(ch, catalog)
-        sp_txt = ", ".join(f"{catalog.get_spell(s).name} {lv}" for s, lv in spells.items()) or "-"
-        self.text(screen, tr('Magias: {sp_txt}', sp_txt=sp_txt), (x, ye + 44))
-        it_txt = ", ".join(catalog.get_consumable(i).name for i in ch.items) or "-"
-        self.text(screen, tr('Itens: {it_txt}', it_txt=it_txt), (x, ye + 66))
+    def sheet(self, screen, unit: BattleUnit, catalog: GameCatalog, sprites=None) -> None:
+        """Tela de status completa (presentation/status_view.py): personagem grande e todos os pontos."""
+        from presentation.status_view import draw_status
+        draw_status(screen, self, unit, catalog, sprites)
